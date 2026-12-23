@@ -101,7 +101,8 @@ function takeover(e){const a=now()-e.n0,col=SHOW[e.theme],T=e.t.toUpperCase(),su
   if(e.theme==='ace'&&!calm&&a<.7){const X=Math.round(-6+a/.6*(LW+12)),y=Math.round(9+Math.sin(a*9)*4);for(let i=1;i<9;i++){lx.globalAlpha=1-i/9;lx.fillStyle=L1.green;lx.fillRect(X-i*2,y,2,2)}lx.globalAlpha=1;lx.fillStyle='#fff';lx.fillRect(X,y-1,3,4);lx.fillRect(X-1,y,5,2)}}
 function board(){const{x,y,w,h}=boardAt(),c=cx;let e=BD.cur;if(e&&(S.t-e.t0>e.s||S.t<e.t0)){e=BD.cur=BD.q.shift()||null;if(e){e.t0=S.t;e.n0=now()}}
   lx.globalAlpha=1;lx.fillStyle=L1.off;lx.fillRect(0,0,LW,LH);
-  if(e)takeover(e);else if(S.mode==='menu'){const s='DESERT LIVEBALL',b=held?'BEST REIGN '+held:'WHO CAN HOLD IT?';if(calm)dots(s,(LW-wide(s))/2,5,L1.yellow);else dots(s,LW-now()*22%(wide(s,2)+LW),3,L1.yellow,2);dots(b,(LW-wide(b))/2,21,L1.amber)}else scores();
+  // On the home screen the second line takes turns: 4 seconds still, then 6 seconds of bananas sliding past whoever stands in front.
+  if(e)takeover(e);else if(S.mode==='menu'){const s='DESERT LIVEBALL',z=now()%10-4,b=z>=0?'BANANAS WELCOME':held?'BEST REIGN '+held:'WHO CAN HOLD IT?';if(calm)dots(s,(LW-wide(s))/2,5,L1.yellow);else dots(s,LW-now()*22%(wide(s,2)+LW),3,L1.yellow,2);dots(b,z>=0&&!calm?LW-z*25:(LW-wide(b))/2,21,L1.amber)}else scores();
   // Hard-edged lights behind the holes, then the same picture again, soft and faint, for the glow.
   c.save();c.imageSmoothingEnabled=false;c.drawImage(led,x,y,w,h);c.imageSmoothingEnabled=true;c.drawImage(holes,x,y,w,h);c.globalCompositeOperation='lighter';c.globalAlpha=nt?.42:.26;c.drawImage(led,x,y,w,h);c.restore();
   if(nt){const col=e?SHOW[e.theme]:'#6bffe0';c.save();c.strokeStyle=col;for(const[lw,al]of[[8,.18],[4.5,.35],[1.8,1]]){c.globalAlpha=al;c.lineWidth=lw;c.strokeRect(x-w*.03,y-w*.03,w*1.06,h+w*.06)}c.restore()}}
