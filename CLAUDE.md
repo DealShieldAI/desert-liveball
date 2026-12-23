@@ -5,7 +5,7 @@ A browser tennis game set on a desert court. Built by Michael and Zack, each wit
 ## How we work together
 - `main` is the live site. Never push straight to it.
 - Start by pulling the latest `main`, then make a branch named after the change, such as `zack/doubles`.
-- Open a pull request. Vercel adds a private preview link. Play the preview, then merge.
+- Open a pull request. Vercel adds a preview link. Play the preview, then merge.
 - Keep each pull request to one change, so two people rarely touch the same lines.
 - Neither of us is a full-time engineer. Explain changes in plain words, and say what will look or feel different.
 
@@ -35,7 +35,7 @@ Plain JavaScript drawn on one canvas. No framework and no build step. `index.htm
 - All scripts share one global scope. Two files declaring the same `const` breaks the second one.
 - Looks are saved by position in each `LOOKS` list, on people's devices and on the leaderboard. Add new options at the END of a list. Never reorder or remove one.
 - Leaderboard looks are limited to 60 characters, one per option type.
-- Previews use the SAME leaderboard as the live site. Do not post test scores.
+- Preview links are not private: anyone with the link can open them. They also use the SAME leaderboard as the live site, so do not post test scores.
 - "King of the court" gets harder on purpose. Difficulty settings apply only to the locals and matches.
 - Matches use ad scoring, and a tiebreak is won by 2.
 - Phones only start sound when a finger lifts. See the end of `main.js` before changing sound.
