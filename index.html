@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Desert liveball</title>
+<meta name="description" content="Rally against the desert locals, then see how long you can hold the court.">
+<meta property="og:type" content="website"><meta property="og:url" content="https://desert-liveball.vercel.app/"><meta property="og:title" content="Desert liveball"><meta property="og:description" content="Rally against the desert locals, then see how long you can hold the court.">
+<meta property="og:image" content="https://desert-liveball.vercel.app/api/card?v=2"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="A cartoon tennis player celebrating next to a scowling coyote on a desert court">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="claude:search" content="An arcade tennis game on a green and red desert court with palms, windmills and coral mountains. You rally against animal rivals, from a tortoise to a bighorn sheep and a hummingbird, timing each swing and aiming by where you stand. Beat the five locals in order, or hold the court as long as you can in the endless king of the court mode, as day turns to a glow-in-the-dark night court with neon lines. Hit drives, drop shots and lobs, pick a player and change their hair, face, hat and outfit, and copy a challenge link with a score for a friend to beat. Play with a mouse, a finger or the keyboard. Also: tennis video game, rally game, browser sports game.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Shrikhand&display=swap">
+<style>
+:root{color-scheme:light;--ink:#17323a;--cream:#fff4dc;--coral:#e2674a;--teal:#14677a;--ball:#e3f23c}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#dc7c5b;color:var(--ink);font:500 16px/1.45 Outfit,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+button{font:700 18px/1 Outfit,system-ui,sans-serif;min-height:48px;padding:0 26px;border:0;border-radius:99px;background:var(--coral);color:#fff;background:#b93f24;cursor:pointer}
+button:hover{background:#9c3019}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#hud{position:fixed;top:12px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none}
+#score{background:var(--cream);border-radius:14px;padding:8px 14px;display:grid;grid-template-columns:auto auto;gap:2px 14px;font-weight:700}
+#score b{font-size:20px;line-height:1.2;text-align:right;font-variant-numeric:tabular-nums}
+#score span{align-self:center}
+#side{display:flex;gap:8px;align-items:center}
+#rally{background:var(--ink);color:#fff;border-radius:14px;padding:10px 14px;font-variant-numeric:tabular-nums}
+#mute{pointer-events:auto;font-size:15px;min-height:44px;padding:0 16px;background:var(--cream);color:var(--ink)}
+#say{position:fixed;left:0;right:0;top:27%;text-align:center;font:400 clamp(30px,6vw,52px)/1.05 Shrikhand,Georgia,serif;color:#fff;-webkit-text-stroke:8px var(--ink);paint-order:stroke fill;pointer-events:none;opacity:0;transition:opacity .2s}
+#say.on{opacity:1}#say{text-wrap:balance;padding:0 12px}
+#card{position:fixed;left:50%;bottom:max(20px,3vh);transform:translateX(-50%);width:min(560px,calc(100% - 32px));background:var(--cream);border-radius:24px;padding:22px 26px 24px;box-shadow:0 8px 0 #17323a}
+h1{margin:0 0 6px;font:400 clamp(32px,7vw,46px)/1.05 Shrikhand,Georgia,serif;color:var(--teal)}
+#card p{margin:0 0 12px}
+#how{margin:0 0 16px;padding:0;list-style:none;display:grid;gap:5px}
+#how b{color:#b93f24}
+#row{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+#best{font-size:15px}
+#kg{background:var(--teal)}#kg:hover{background:#0d4a58}
+#row{gap:10px}
+#card{max-height:calc(100% - 32px);overflow-y:auto;padding:18px 24px 20px}#how{gap:3px;font-size:15px;margin-bottom:12px}#card p{margin-bottom:8px}
+button.lite{background:none;color:var(--teal);box-shadow:inset 0 0 0 2px var(--teal)}button.lite:hover{background:#e6ead2}
+#dare{font-weight:700;color:#b93f24}
+#chal{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px;padding-top:12px;border-top:2px solid #e8d5b0}
+#chal label{font-size:15px}#chal input{font:500 16px Outfit,system-ui,sans-serif;width:130px;min-height:44px;padding:0 12px;border:2px solid var(--teal);border-radius:12px;background:#fff;color:var(--ink)}
+#chal button{font-size:16px;min-height:44px;padding:0 18px}#url{width:100%;font-size:14px;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
+#look fieldset{border:0;margin:0 0 6px;padding:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}#look legend{float:left;width:64px;font-weight:700;padding:0}
+#look fieldset button{width:44px;min-height:44px;padding:0;border-radius:50%;border:3px solid var(--cream);background:var(--c) padding-box;outline:1.5px solid #b9a67f;outline-offset:-3px}#look fieldset button[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
+#skip{position:fixed;left:0;right:0;bottom:5%;text-align:center;font-weight:700;color:#fff;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;pointer-events:none}
+</style>
+<canvas id="c" aria-label="Tennis court. Move with the mouse, finger or arrow keys. Swing with a click, lifting your finger, or the space bar. S hits a drop shot and W hits a lob."></canvas>
+<div id="hud" hidden>
+  <div id="score"><span>You</span><b id="sy">0</b><span id="rn">Tortoise</span><b id="sr">0</b><span id="hl">Held</span><b id="sh">0</b></div>
+  <div id="side"><div id="rally">Rally 0</div><button id="mute" aria-pressed="false">Sound on</button></div>
+</div>
+<div id="say" aria-live="polite"></div>
+<div id="skip" hidden>Tap or press space to skip</div>
+<main id="card"><div id="home">
+  <p id="dare" hidden></p>
+  <h1 id="ht">Desert liveball</h1>
+  <p id="tx">Five locals hold the court. First to four points takes it from them.</p>
+  <ul id="how">
+    <li><b>Move</b> <span id="hm">with the mouse or arrow keys.</span></li>
+    <li><b>Swing</b> <span id="hs">with a click or the space bar, as the ring closes.</span></li>
+    <li><b>Drop shot</b> <span id="hd">with S or a right-click.</span> <b>Lob</b> <span id="hl2">with W.</span></li>
+    <li><b>Aim</b> with your feet: a ball on your left goes left, on your right goes right.</li>
+    <li><b>King of the court</b> never ends: first to three each time, and one loss finishes your run.</li>
+  </ul>
+  <div id="row"><button id="go">Play the locals</button><button id="kg">King of the court</button><button id="mb" class="lite">Play a match</button><button id="lk" class="lite">Your player</button><span id="best"></span></div>
+  <div id="chal" hidden><label for="nm">Dare a friend to beat <b id="cn"></b>:</label><input id="nm" maxlength="12" autocomplete="off" placeholder="Your name"><button id="cp" class="lite">Copy challenge link</button><div id="url" hidden></div></div>
+  </div><div id="look" hidden><h1>Your player</h1><div id="sw"></div><button id="ok">Done</button></div>
+</main>
+<script src="rules.js"></script>
+<script src="court.js"></script>
+<script src="players.js"></script>
+<script src="people.js"></script>
+<script src="bananas.js"></script>
+<script src="stadium.js"></script>
+<script src="guests.js"></script>
+<script src="match.js"></script>
+<script src="show.js"></script>
+<script src="play.js"></script>
+<script src="ink.js"></script>
+<script src="wear.js"></script>
+<script src="main.js"></script>
+<script src="board.js"></script>
+</body></html>

@@ -1,0 +1,47 @@
+# Desert liveball
+
+A browser tennis game set on a desert court. Built by Michael and Zack, each with their own Claude. Live at https://desert-liveball.vercel.app
+
+## How we work together
+- `main` is the live site. Never push straight to it.
+- Start by pulling the latest `main`, then make a branch named after the change, such as `zack/doubles`.
+- Open a pull request. Vercel adds a private preview link. Play the preview, then merge.
+- Keep each pull request to one change, so two people rarely touch the same lines.
+- Neither of us is a full-time engineer. Explain changes in plain words, and say what will look or feel different.
+
+## How it is built
+Plain JavaScript drawn on one canvas. No framework and no build step. `index.html` loads the scripts in this order, and the order matters because later files wrap functions from earlier ones:
+
+| File | What it does |
+|---|---|
+| `rules.js` | Rivals, scoring, game state (`S`), look options (`LOOKS`) |
+| `court.js` | The scene, sky, night mode, sound context (`ac`) |
+| `players.js` | Shared drawing helpers, animal rivals |
+| `people.js` | The human player and the "Your player" picker |
+| `bananas.js` | Banana outfits, for Zack |
+| `stadium.js` | Crowd, umpire, ball kids, LED scoreboard |
+| `guests.js` | Extra opponents |
+| `match.js` | Sets, tiebreaks, ad scoring, serving |
+| `show.js` | Calls, announcements, ball and crowd sound |
+| `play.js` | Player strokes and movement, difficulty levels |
+| `ink.js` | Tattoos |
+| `wear.js` | The shared 22 colors for everything worn |
+| `main.js` | Controls, game loop, keeping phone sound alive |
+| `board.js` | Leaderboard on the page |
+| `api/scores.js` | Leaderboard storage (Vercel Blob) |
+| `api/card.js` | The picture shown when the link is shared |
+
+## Things that bite
+- All scripts share one global scope. Two files declaring the same `const` breaks the second one.
+- Looks are saved by position in each `LOOKS` list, on people's devices and on the leaderboard. Add new options at the END of a list. Never reorder or remove one.
+- Leaderboard looks are limited to 60 characters, one per option type.
+- Previews use the SAME leaderboard as the live site. Do not post test scores.
+- "King of the court" gets harder on purpose. Difficulty settings apply only to the locals and matches.
+- Matches use ad scoring, and a tiebreak is won by 2.
+- Phones only start sound when a finger lifts. See the end of `main.js` before changing sound.
+- Check changes on a phone-sized screen as well as a computer.
+- This repository is public. Never commit passwords, keys or private information.
+
+## Credits and permissions
+- Ball sound: recording by jacklilley on Freesound (sound 338122), Creative Commons 0.
+- Do not use the real CC Tennis Club logo unless the club gives permission.

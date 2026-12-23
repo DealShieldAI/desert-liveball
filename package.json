@@ -1,0 +1,1 @@
+{"name":"desert-liveball","private":true,"type":"module","engines":{"node":"24.x"},"dependencies":{"@vercel/blob":"2.9.0","@napi-rs/canvas":"1.2.1","@fontsource/shrikhand":"5.3.1"}}
