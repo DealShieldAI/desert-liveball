@@ -27,6 +27,7 @@ Plain JavaScript drawn on one canvas. No framework and no build step. `index.htm
 | `play.js` | Player strokes and movement, difficulty levels |
 | `ink.js` | Tattoos |
 | `wear.js` | The shared 22 colors for everything worn |
+| `weather.js` | Wind and dust storms in king of the court, from round 20 |
 | `breaks.js` | Pausing and resuming king of the court |
 | `main.js` | Controls, game loop, keeping phone sound alive |
 | `board.js` | Leaderboard on the page |
