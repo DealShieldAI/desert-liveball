@@ -11,17 +11,27 @@ const RIVALS=[
  {n:'Hummingbird',spd:6,err:.15,T:1.12,wide:3.3,smart:.7,k:'hum',t:'Never lands, never stops. Every fifth challenger is this one.'},
  {n:'Javelina',spd:6.6,err:.04,T:1.22,wide:3,smart:.6,k:'jav',t:'Charges the net after every shot. Lob it over.',tip:'It rushes the net. Lob it!'},
  {n:'Rattlesnake',spd:3.4,err:.07,T:1.4,wide:2.5,smart:.55,k:'rat',t:'Its ball bends wider after the bounce. Watch the ring move.',tip:'The ball bends after it bounces'},
- {n:'Barn owl',spd:4.3,err:.08,T:1.36,wide:3,smart:.65,k:'owl',t:'Out every night. The ball goes dark on its way to you.',tip:'The ball goes dark. Remember the ring!'}];
+ {n:'Barn owl',spd:4.3,err:.08,T:1.36,wide:3,smart:.65,k:'owl',t:'Out every night. The ball goes dark on its way to you.',tip:'The ball goes dark. Remember the ring!'},
+ // King of the court only, from round 20. min: their shots never get faster than this many seconds in the air.
+ {n:'Scorpion',spd:3.8,err:.07,T:1.4,wide:2.9,smart:.55,min:.86,k:'sco',t:'Steady, until the stinger. Watch the tail.',tip:'When the tail glows, a stinger is coming'},
+ {n:'Tarantula',spd:3.8,err:.08,T:1.5,wide:2.8,smart:.55,min:.9,k:'tar',t:'Covers the whole net. Drop it short, then hit the open side.',tip:'It covers the net. Drop it short, then go around!'}];
+// Challengers from NEW on never show up in matches. Rounds are counted from 1, so round 20 is the one after holding the court 19 times.
+const NEW=9,LATE=19;
 const NEAR=NET+3.4,is=k=>RIVALS[S.lv].k===k;
+// The tarantula reaches across the net, until a drop shot wears it out for a moment.
+const worn=()=>is('tar')&&S.op.tire>0,reach=()=>is('tar')?worn()?1.1:2.2:1.25;
+// The scorpion makes up its mind as your ball leaves, so the tail always has time to warn you. Never two stingers in a row.
+const sting=()=>is('sco')&&S.rally>1&&!S.op.last&&Math.random()<.24+clamp((S.n-LATE)/80,0,1)*.3;
 // King of the court: each challenger you beat makes the next one quicker, steadier and harder hitting.
-const R=()=>{const r=RIVALS[S.lv];if(!S.king)return r;const n=S.match?S.match.n:Math.min(S.n,25);return{...r,spd:r.spd*(1+(r.k==='jav'?Math.min(n,6)*.03:n*.045)),err:r.err*.94**n,T:Math.max(.72,r.T*(1-n*.022)),smart:Math.min(.95,r.smart+n*.03)}};
-const pick=()=>{if(S.n%5===4)return 5;if(S.n%10===7)return 8;const a=(S.n<2?[0,1,2]:[1,2,3,4,6,7]).filter(i=>i!==S.lv||S.n===0);return a[Math.random()*a.length|0]};
+const R=()=>{const r=RIVALS[S.lv];if(!S.king)return r;const n=S.match?S.match.n:Math.min(S.n,25);return{...r,spd:r.spd*(1+(r.k==='jav'?Math.min(n,6)*.03:r.k==='tar'?n*.02:n*.045)),err:r.err*.94**n,T:Math.max(r.min||.72,r.T*(1-n*.022)),smart:Math.min(.95,r.smart+n*.03)}};
+// Round 21 always brings the first scorpion and round 23 the first tarantula. After that they turn up a little more than the others.
+function pick(){if(S.n%5===4)return 5;if(S.n%10===7)return 8;if(S.n===20)return 9;if(S.n===22)return 10;const a=(S.n<2?[0,1,2]:S.n<LATE?[1,2,3,4,6,7]:[1,2,3,4,6,7,9,9,10,10]).filter(i=>i!==S.lv||S.n===0);return a[Math.random()*a.length|0]}
 
 /* ---------- game state and rules ---------- */
 let best=0,far=0,held=0,dare=null,met='';const LOOKS={shirt:['#ef6a48','#2f9aa8','#f2c23e','#d42a5b','#fff8ea','#3b4a8c'],hat:['#fff8ea','#17323a','#ef6a48','#e3f23c','#2f9aa8'],racket:['#e3f23c','#ff7fa5','#7fd6e8','#ff9a3c','#fff8ea'],skin:['#f0c8a0','#dba577','#c98058','#96593a','#643a26']},look={shirt:0,hat:0,racket:0,skin:2};let dressing=false;
 try{best=+localStorage.getItem('dl-best')||0;held=+localStorage.getItem('dl-held')||0;met=localStorage.getItem('dl-met')||'';const lk=JSON.parse(localStorage.getItem('dl-look')||'{}');for(const k in look)if(LOOKS[k][lk[k]])look[k]=lk[k];far=clamp(+localStorage.getItem('dl-far')||0,0,4)}catch(e){}
 const S={mode:'menu',king:false,n:0,to:4,lv:far,you:0,them:0,rally:0,hot:0,t:0,wait:0,ball:null,trail:[],mark:null,puffs:[],next:null,
- me:{x:0,tx:0,sw:9,side:1,run:0,cool:0,pend:null,yay:9},op:{x:0,z:RZ,sw:9,side:1,run:0,react:0,goal:null,yay:9,mad:9},hist:[],clip:null,rt:0,cut:0,drops:0,lobs:0,match:null,toss:null,second:false};
+ me:{x:0,tx:0,sw:9,side:1,run:0,cool:0,pend:null,yay:9},op:{x:0,z:RZ,sw:9,side:1,run:0,react:0,goal:null,yay:9,mad:9,tire:-9},hist:[],clip:null,rt:0,cut:0,drops:0,lobs:0,match:null,toss:null,second:false};
 const keys={};
 const save=()=>{try{localStorage.setItem('dl-best',best);localStorage.setItem('dl-far',far);localStorage.setItem('dl-held',held);localStorage.setItem('dl-met',met)}catch(e){}};
 
@@ -33,33 +43,34 @@ function predict(b,line){            // where and when the ball crosses a line o
   return null}
 // The rival picks where to meet your ball: the baseline when they are back, otherwise whichever spot they can reach most easily.
 function plan(){
-  const b=S.ball,o=S.op,spd=R().spd,c=[];let{x,y,z,vx,vy,vz,sx,sy}=b,t=0,n=0;const h=1/120;
+  const b=S.ball,o=S.op,spd=R().spd*(worn()?.28:1),c=[];let{x,y,z,vx,vy,vz,sx,sy}=b,t=0,n=0;const h=1/120;
   while(t<5){t+=h;vy-=G*h;x+=vx*h;y+=vy*h;z+=vz*h;if(y<=0&&vy<0){y=0;vy*=-sy;vx*=sx;vz*=sx;if(++n>1)break}
     if(z>RZ+3.5)break;if(y<2.4&&y>.05&&(n||z>NET+.8))c.push({x,z,t,n})}
   const line=c.find(p=>p.n&&p.z>=RZ-.4);
   if(line&&o.z>RZ-3)return line;
-  let g=null,top=-1e9;for(const p of c){const q=spd*Math.max(0,p.t-o.react)-Math.hypot(p.x-o.x,(p.z-o.z)*(p.z>o.z+1?is('jav')?5:2.8:1));if(q>top){top=q;g=p}}
+  let g=null,top=-1e9;for(const p of c){const q=spd*Math.max(0,p.t-o.react)-Math.hypot(p.x-o.x,(p.z-o.z)*(p.z>o.z+1?is('jav')?5:is('tar')?1.3:2.8:1));if(q>top){top=q;g=p}}
   return g||{x:o.x,z:o.z,t:99}}
-const home=()=>is('jav')?NEAR+Math.min(2.4,S.lobs*.8):RZ-Math.min(2.4,S.drops*.6);
+const home=()=>is('tar')?NET+2.4:is('jav')?NEAR+Math.min(2.4,S.lobs*.8):RZ-Math.min(2.4,S.drops*.6);
 function launch(x,y,z,tx,tz,T,by,netted,kind){
   const mk=T=>({x,y,z,vx:(tx-x)/T,vz:(tz-z)/T,vy:(.5*G*T*T-y)/T,bn:0,by,age:0,kind,sx:kind==='drop'?.36:kind==='lob'?.6:.76,sy:kind==='drop'?.46:kind==='lob'?.55:.72});
   let b=mk(T);
   if(netted){const t=Math.abs(NET-z)/Math.abs(b.vz);b.vy=(.5-y+.5*G*t*t)/t}
-  else for(let i=0;i<40;i++){const t=(NET-z)/b.vz,h=y+b.vy*t-.5*G*t*t;if(h>(kind==='drop'?1.08:kind==='serve'?1.02:1.25))break;T*=1.04;b=mk(T)}
+  else for(let i=0;i<40;i++){const t=(NET-z)/b.vz,h=y+b.vy*t-.5*G*t*t;if(h>(kind==='drop'?1.08:kind==='serve'||kind==='sting'?1.02:1.25))break;T*=1.04;b=mk(T)}
   S.ball=b;S.trail.length=0;return b}
 function rivalHit(feed){
-  const r=R(),o=S.op,b=S.ball;
-  const stretch=feed?0:Math.min(1,Math.hypot(b.x-o.x,b.z-o.z)/1.25)*(b.kind==='drop'?1.25:1),rush=feed?0:clamp((Math.abs(b.vz)-9)/12,0,1);
-  const bad=!feed&&Math.random()<r.err+(is('jav')&&b.kind!=='lob'?.06*stretch**2+.02*rush:.2*stretch**2+.14*rush);
+  const r=R(),o=S.op,b=S.ball,st=!feed&&o.st;o.last=st;o.st=false;
+  const stretch=feed?0:Math.min(1,Math.hypot(b.x-o.x,b.z-o.z)/reach())*(b.kind==='drop'?1.25:1),rush=feed?0:clamp((Math.abs(b.vz)-9)/12,0,1);
+  const bad=!feed&&Math.random()<r.err+((is('jav')||is('tar'))&&b.kind!=='lob'?.06*stretch**2+.02*rush:.2*stretch**2+.14*rush);
   let tx=feed?rnd(-1.8,1.8):rnd(.35,1)*r.wide*(Math.random()<r.smart?(S.me.x>0?-1:1):(Math.random()<.5?-1:1));
   const net=bad&&Math.random()<.5;if(bad&&!net)tx=Math.sign(tx||1)*rnd(4.7,5.6);
-  const x=feed?o.x+.6:b.x,y=feed?1.1:clamp(b.y,.3,1.9),z=feed?RZ-.4:b.z,easy=!feed&&b.kind==='lob'&&o.z>RZ-3;
+  if(st&&!bad)tx=clamp(S.me.x+(S.me.x>0?-1:1)*rnd(.8,2.6),-3.2,3.2);if(!feed&&is('tar')&&b.kind==='drop')o.tire=2.7;
+  const x=feed?o.x+.6:b.x,y=feed?1.1:st?2.1:clamp(b.y,.3,1.9),z=feed?RZ-.4:b.z,easy=!feed&&b.kind==='lob'&&o.z>RZ-3;
   o.side=x>=o.x?1:-1;o.sw=0;
-  const T=(feed?1.65:r.T*rnd(.95,1.08))*(1-Math.min(S.rally,20)*.004)*(.72+.28*clamp((z-NET)/(RZ-NET),0,1))*(easy?.88:1);
-  launch(x,y,z,tx,rnd(2.6,6),T,'them',net);
+  const T=st?.6:(feed?1.65:r.T*rnd(.95,1.08))*(1-Math.min(S.rally,20)*.004)*(.72+.28*clamp((z-NET)/(RZ-NET),0,1))*(easy?.88:1);
+  launch(x,y,z,tx,st?rnd(4.5,6.5):rnd(2.6,6),T,'them',net,st?'sting':undefined);
   if(!feed)S.rally++;
   S.me.pend=null;const p=bad?null:predict(S.ball,ZC);if(is('rat')&&!feed)S.ball.bend=(S.ball.vx>0?1:-1)*rnd(2.4,3.4);
-  S.mark=p&&{x:p.x,y:p.y,t:p.t,T:p.t};thock(feed?.5:.8,180)}
+  S.mark=p&&{x:p.x,y:p.y,t:p.t,T:p.t};st?thock(1,200):thock(feed?.5:.8,180)}
 function myHit(q,kind='drive'){
   const m=S.me,b=S.ball,dx=b.x-m.x,hot=S.hot>=3&&q===2&&kind==='drive';
   m.side=dx>=0?1:-1;
@@ -71,7 +82,7 @@ function myHit(q,kind='drive'){
   if(kind==='lob'){tx=clamp(tx,-3.7,3.7);T=2;tz=q===2?rnd(20.4,22.6):q===1?(Math.random()<.05?24.7:rnd(18.5,21.8)):rnd(15,18);net=false}
   launch(b.x,clamp(b.y,.4,1.9),ZC,tx,tz,T,'you',net,kind);
   S.rally++;S.mark=null;S.op.react=kind==='drop'?Math.max(.1,.36-.05*S.drops):kind==='lob'?(S.op.z<RZ-3?.6:.3):.24;
-  S.lobs=kind==='lob'?S.lobs+1:Math.max(0,S.lobs-.5);if(is('jav')&&kind==='drive')S.op.react=.1; // lob too often and it hangs back
+  S.lobs=kind==='lob'?S.lobs+1:Math.max(0,S.lobs-.5);if(is('jav')&&kind==='drive')S.op.react=.1;if(is('tar')&&kind!=='drop')S.op.react=.14;if(S.op.st=sting())tone(740,.05,.3,0,'triangle',1.7); // lob too often and it hangs back
   S.op.goal=plan();
   if(q===2)say(hot?'Scorcher!':kind==='drop'?'Drop shot!':kind==='lob'?'Lob!':'Clean!',.55);else if(!q)say('Mistimed',.5);
   thock(q===2?1:.7,q===2?320:230);for(let i=0;i<(q===2?9:4);i++)puff(b.x,b.y,ZC,'#e3f23c')}
@@ -99,9 +110,9 @@ function point(won,why){
   S.next=S.match?S.match.next:S.you>=S.to?'win':S.them>=S.to?'lose':'feed';
   if(won)S.me.yay=0;else S.op.yay=0;if(S.next==='win'){S.op.mad=0;S.cut=.45}
   crowd(won?.05+Math.min(S.rally,20)*.004+(S.next==='win'?.06:0):.025)}
-function feed(){S.mode='play';S.rally=0;S.hot=0;S.puffs.length=0;S.ball=null;S.op.x*=.3;S.op.z=is('jav')?RZ:home();S.op.goal=null;rivalHit(true);hud()}
+function feed(){S.mode='play';S.rally=0;S.hot=0;S.puffs.length=0;S.ball=null;S.op.x*=.3;S.op.z=is('jav')||is('tar')?RZ:home();S.op.goal=null;S.op.st=S.op.last=false;S.op.tire=-9;rivalHit(true);hud()}
 function begin(k){S.king=k;S.to=k?3:4;if(k){S.n=0;S.lv=pick()}else S.lv=far;start()}
-function start(keep){if(!keep)S.you=S.them=0;S.drops=S.lobs=0;S.op.z=RZ;S.op.yay=S.op.mad=S.me.yay=9;S.hist.length=0;S.clip=null;light();S.op.x=0;S.me.x=S.me.tx=0;$('card').hidden=true;$('hud').hidden=false;S.mode='ready';S.wait=S.king?1.4:.8;S.ball=null;S.next='feed';const q=RIVALS[S.lv];if(S.king&&q.tip&&!met.includes(q.k)){met+=q.k+' ';S.wait=3;say(q.n+'! '+q.tip,2.8);save()}else say(S.king?(S.n%10===5?'Lights out! Next: ':S.n?'Next: ':'First up: ')+q.n:'First to '+S.to,S.king?1.3:.8);hud()}
+function start(keep){if(!keep)S.you=S.them=0;S.op.st=S.op.last=false;S.op.tire=-9;S.drops=S.lobs=0;S.op.z=RZ;S.op.yay=S.op.mad=S.me.yay=9;S.hist.length=0;S.clip=null;light();S.op.x=0;S.me.x=S.me.tx=0;$('card').hidden=true;$('hud').hidden=false;S.mode='ready';S.wait=S.king?1.4:.8;S.ball=null;S.next='feed';const q=RIVALS[S.lv];if(S.king&&q.tip&&!met.includes(q.k)){met+=q.k+' ';S.wait=3;say(q.n+'! '+q.tip,2.8);save()}else say(S.king?(S.n%10===5?'Lights out! Next: ':S.n?'Next: ':'First up: ')+q.n:'First to '+S.to,S.king?1.3:.8);hud()}
 function step(h){
   if(S.mode==='replay'){S.rt+=h*.5;if(S.rt*120>=S.clip.length){$('skip').hidden=true;$('say').classList.remove('on');S.clip=null;over(true)}return}
   if(S.mode==='serve')return serveStep(h);
@@ -111,8 +122,8 @@ function step(h){
   if(k)m.tx=clamp(m.x+k*1.2,-6,6);
   let d=clamp(m.tx-m.x,-7.5*h,7.5*h);if(!k&&(keys.used))d=0;
   m.x+=d;m.run=Math.abs(d)>.004?m.run+h*13:0;
-  let gx=0,gz=home(),os=1.7,oz=2.2;
-  if(S.ball&&S.ball.by==='you'&&S.mode==='play'&&o.goal){o.react-=h;if(o.react<0){gx=o.goal.x;gz=o.goal.z;os=oz=r.spd;if(gz>o.z+1)os=oz=r.spd*(is('jav')?.2:.36)}else{gx=o.x;gz=o.z}}else if(is('jav')&&S.mode==='play')oz=5.5;
+  o.tire-=h;let gx=0,gz=home(),os=1.7,oz=2.2;
+  if(S.ball&&S.ball.by==='you'&&S.mode==='play'&&o.goal){o.react-=h;if(o.react<0){gx=o.goal.x;gz=o.goal.z;os=oz=r.spd;if(gz>o.z+1)os=oz=r.spd*(is('jav')?.2:is('tar')?.9:.36);if(worn())os=oz=r.spd*.28}else{gx=o.x;gz=o.z}}else if(is('jav')&&S.mode==='play')oz=5.5;else if(is('tar')&&S.mode==='play')os=worn()?.5:5.5;
   if(S.mode==='point'||S.mode==='menu'||S.mode==='oserve'){gx=o.x;gz=o.z}
   if(S.mode==='oserve'&&(S.wait-=h)<=0)theirServe();
   let ax=gx-o.x,az=gz-o.z,al=Math.hypot(ax,az)||1,am=Math.min(al,(os===1.7?Math.hypot(os*ax/al,oz*az/al):os)*h);
@@ -131,7 +142,7 @@ function step(h){
         else point(mine,mine?'Winner!':'Passed you')}}
     if(S.mode==='play'){
       if(b.by==='them'){if(m.pend!=null&&b.z<=ZC)connect(m.pend);if(S.ball===b&&b.z<-6)point(false,'Passed you')}
-      else if(b.age>=o.goal.t&&b.y<2.7&&Math.hypot(b.x-o.x,b.z-o.z)<=1.25)rivalHit();else if(b.z>RZ+4)point(true,'Winner!')}
+      else if(b.age>=o.goal.t&&b.y<2.7&&Math.hypot(b.x-o.x,b.z-o.z)<=reach())rivalHit();else if(b.z>RZ+4)point(true,'Winner!')}
   }
   if(S.ball&&(S.mode==='play'||S.mode==='point')){S.hist.push({b:{...S.ball},m:{...m},o:{...o}});if(S.hist.length>170)S.hist.shift()}
   if(S.cut>0&&(S.cut-=h)<=0)S.clip=S.hist.slice();

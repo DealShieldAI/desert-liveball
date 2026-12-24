@@ -26,6 +26,31 @@ const local=drawOp,GUEST={jav(o,sd,a,rk){const A='#8c7a70',B='#5f5049',r=Math.si
   neon(()=>{for(const q of[-1,1])halo([[0,-.1],[q*.1,-.2],[q*.22,-.17],[q*.26,-.02],[q*.18,.13],[0,.25]],.022,'#c9f4ff')});
   for(const q of[-1,1]){oval(cx,q*.115,-.02,.062,.068,'#17181f');oval(cx,q*.115+.018,-.045,.018,.02,'#fff')}neon(()=>{for(const q of[-1,1]){oval(cx,q*.115,-.02,.07,.076,'#f4ffe0');oval(cx,q*.115,-.015,.045,.052,'#1b1033')}});
   curve([-.03,.05,-.045,.1,-.02,.14,0,.17,.02,.14,.045,.1,.03,.05,.015,.03,-.015,.03,-.03,.05],'#e0a08a')}};
+/* ---------- from round 20: scorpion and tarantula ---------- */
+GUEST.sco=(o,sd,a,rk)=>{const A='#d98f3f',B='#a35f27',C='#f0bd72',hit=o.last&&o.sw<.34,k=hit?Math.sin(o.sw/.34*Math.PI):0,q=-sd,sw=calm?0:Math.sin(S.t*2)*.035,hot=o.st||hit,r=Math.sin(o.run)*.09,pulse=calm?.8:.65+.35*Math.sin(S.t*16);cx.scale(1.14,1.14);
+  // The tail arches over his head. In a stinger it whips forward.
+  const tail=[[q*.12,-.42],[q*.46,-.62],[q*.68,-.98],[q*.68+sw,-1.38],[q*(.46-k*.2)+sw,-1.72+k*.06],[q*(.14-k*.5)+sw,-1.9+k*.14]],tip=[q*(-.1-k*.6)+sw,-1.76+k*.34],end=tail[5],g=nt?'#d8fff4':'#ffe45c';
+  line(cx,tail,.21,B);tail.forEach(([x,y],i)=>i&&oval(cx,x,y,.135-i*.006,.125-i*.006,A));
+  if(hot){const gl=cx.createRadialGradient(end[0],end[1],0,end[0],end[1],.72);gl.addColorStop(0,nt?'rgba(150,255,225,.95)':'rgba(255,214,60,.95)');gl.addColorStop(1,nt?'rgba(150,255,225,0)':'rgba(255,190,40,0)');const G=()=>{cx.globalAlpha=pulse;cx.fillStyle=gl;cx.beginPath();cx.arc(end[0],end[1],.72,0,7);cx.fill();cx.globalAlpha=1};G();neon(G)}
+  oval(cx,end[0],end[1],.16,.145,hot?g:B);line(cx,[end,tip],.075,hot?g:'#5f3417');
+  for(const p of[-1,1])for(let i=0;i<3;i++)line(cx,[[p*.2,-.5-i*.1],[p*(.46+i*.05),-.62-i*.12+p*r],[p*(.5+i*.13),-.05]],.07,B);
+  oval(cx,0,-.42,.25,.22,B);oval(cx,0,-.66,.31,.24,A);oval(cx,0,-.42,.17,.05,C);
+  const claw=(x,y,p)=>{oval(cx,x,y,.13,.12,A);curve([x-.12,y,x-.19,y-.18,x-.09,y-.3,x-.02,y-.31,x-.07,y-.2,x-.04,y-.12,x,y-.02],B);curve([x+.12,y,x+.19,y-.18,x+.09,y-.3,x+.02,y-.31,x+.07,y-.2,x+.04,y-.12,x,y-.02],A)};
+  const hx=sd*(.42+.3*Math.abs(Math.cos(a*.6))),hy=-.84-.1*Math.sin(a);line(cx,[[q*.25,-.86],[q*.5,-.76],[q*.52,-.98]],.1,B);claw(q*.52,-1.02,q);line(cx,[[sd*.25,-.86],[sd*.44,-.72],[hx,hy]],.1,B);rk(hx,hy,sd*(1.15-a*.75),.62,'#ef6a48');oval(cx,hx,hy,.12,.11,A);
+  oval(cx,0,-.98,.33,.27,A);oval(cx,0,-.88,.22,.13,C);cx.fillStyle='#2f9aa8';cx.beginPath();cx.ellipse(0,-1.08,.315,.19,0,Math.PI,0);cx.fill();cx.fillRect(-.315,-1.09,.63,.05);line(cx,[[-.08,-.83],[0,-.8],[.08,-.83]],.025,'#5f3417');
+  // Real scorpions glow blue-green under ultraviolet light.
+  neon(()=>{const T='#2fe6c8',U='#a8fff0';line(cx,tail,.15,'#159d94');tail.forEach(([x,y],i)=>i&&oval(cx,x,y,.11-i*.005,.1-i*.005,T));oval(cx,end[0],end[1],.15,.135,hot?'#fff':U);line(cx,[end,tip],.06,hot?'#fff':U);
+    for(const p of[-1,1])for(let i=0;i<3;i++)line(cx,[[p*.26,-.52-i*.1],[p*(.46+i*.05),-.62-i*.12+p*r],[p*(.5+i*.13),-.05]],.04,T);oval(cx,0,-.42,.22,.18,'#159d94');oval(cx,0,-.66,.28,.2,T);oval(cx,0,-.98,.31,.25,T);for(const x of[q*.52,hx])oval(cx,x,x===hx?hy:-1.02,.11,.1,U);halo([[-.29,-1.07],[.29,-1.07]],.04,'#ff7cc4')});
+  cx.translate(0,-.97);eyes(0,.115,.05)};
+GUEST.tar=(o,sd,a,rk)=>{const A='#4a3733',B='#2e2220',K='#ef7f3a',tired=o.tire>0,dn=tired?.3:0,r=Math.sin(o.run)*.1,br=calm?0:Math.sin(S.t*(tired?9:2.4))*(tired?.03:.012);
+  const legs=[];for(const p of[-1,1])for(let i=0;i<4;i++){if(p===sd&&i===3)continue;const u=(i%2?1:-1)*p*r;legs.push([[p*.22,-.62-i*.07+dn*.4],[p*(.52+i*.17),-.8-i*.2+dn*(1+i*.35)+u],[p*(.68+i*.3),i===3&&!tired?-.42:-.03]])}
+  for(const l of legs){line(cx,l,.15,B);line(cx,l,.09,A);const m=(s,t)=>[l[s][0]+(l[s+1][0]-l[s][0])*t,l[s][1]+(l[s+1][1]-l[s][1])*t];line(cx,[m(0,.78),l[1],m(1,.2)],.14,K);line(cx,[m(1,.62),m(1,.74)],.12,K)}
+  cx.translate(0,dn*.55+br);for(let i=0;i<13;i++){const t=Math.PI*(1.02+i*.08);poly(cx,[[Math.cos(t-.07)*.42,-.98+Math.sin(t-.07)*.38],[Math.cos(t)*.55,-.98+Math.sin(t)*.5],[Math.cos(t+.07)*.42,-.98+Math.sin(t+.07)*.38]],B)}oval(cx,0,-.98,.46,.42,A);oval(cx,.1,-.98,.32,.39,B);
+  const hx=sd*(.5+.42*Math.abs(Math.cos(a*.6))),hy=-.86-.12*Math.sin(a);line(cx,[[sd*.2,-.72],[sd*.46,-1.02],[hx,hy]],.14,B);line(cx,[[sd*.36,-.9],[sd*.46,-1.02],[sd*.56,-.98]],.13,K);rk(hx,hy,sd*(1.15-a*.75),.62,'#ef6a48');
+  oval(cx,0,-.66,.36,.31,A);oval(cx,0,-.55,.25,.17,'#6b514a');cx.fillStyle='#d42a5b';cx.fillRect(-.33,-.89,.66,.075);for(const p of[-1,1]){curve([p*.03,-.5,p*.16,-.5,p*.17,-.36,p*.08,-.27,p*.05,-.33,p*.03,-.4,p*.03,-.5],B);poly(cx,[[p*.06,-.33],[p*.1,-.2],[p*.13,-.34]],'#fff8ea');oval(cx,p*.25,-.75,.04,.045,'#fff');oval(cx,p*.25,-.745,.022,.026,'#1b1b1b');oval(cx,p*.05,-.8,.032,.036,'#fff');oval(cx,p*.05,-.795,.018,.02,'#1b1b1b')}
+  neon(()=>{for(const l of legs){const m=(s,t)=>[l[s][0]+(l[s+1][0]-l[s][0])*t,l[s][1]+(l[s+1][1]-l[s][1])*t-dn*.55-br];halo([m(0,.8),[l[1][0],l[1][1]-dn*.55-br],m(1,.18)],.05,'#ff9a3c')}halo([[-.3,-.85],[.3,-.85]],.04,'#ff4fb0');for(const p of[-1,1]){oval(cx,p*.25,-.75,.04,.045,'#f4ffe0');oval(cx,p*.05,-.8,.032,.036,'#f4ffe0')}});
+  cx.save();cx.translate(0,-.65);eyes(0,.125,.055);cx.restore();
+  if(tired){for(const p of[-1,1])line(cx,[[p*.06,-.71],[p*.2,-.71]],.05,A);if(!calm)for(let i=0;i<3;i++){const u=(S.t*1.6+i*.37)%1,p=i%2?1:-1;oval(cx,p*(.4+u*.25),-1.05-u*.25+u*u*.5,.035,.055,'#8fe0f0')}}};
 drawOp=function(at){const o=S.op,g=GUEST[RIVALS[S.lv].k];if(!g)return local(at);put(o.x,o.z,()=>{
   if(!at&&!calm){if(o.yay<1.1)cx.translate(0,-Math.abs(Math.sin(o.yay*9))*.6*(1.1-o.yay));if(o.mad<1.4)cx.rotate(Math.sin(o.mad*22)*.05)}
   const big=at?1:Math.max(1.9,46/P(0,0,RZ)[2]/1.6);cx.scale(big,big);cx.translate(0,is('rat')?0:-Math.abs(Math.cos(o.run))*(o.run?.07:0)+Math.sin(S.t*2.6)*.015);

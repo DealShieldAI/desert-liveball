@@ -14,13 +14,14 @@ Plain JavaScript drawn on one canvas. No framework and no build step. `index.htm
 
 | File | What it does |
 |---|---|
+| `test.js` | Test mode: add `#test` to the link to jump to any round of king of the court. Nothing is saved or posted. Loads first |
 | `rules.js` | Rivals, scoring, game state (`S`), look options (`LOOKS`) |
 | `court.js` | The scene, sky, night mode, sound context (`ac`) |
 | `players.js` | Shared drawing helpers, animal rivals |
 | `people.js` | The human player and the "Your player" picker |
 | `bananas.js` | Banana outfits, for Zack |
 | `stadium.js` | Crowd, umpire, ball kids, LED scoreboard |
-| `guests.js` | Extra opponents |
+| `guests.js` | Extra opponents. Scorpion and tarantula only appear in king of the court, from round 20 |
 | `match.js` | Sets, tiebreaks, ad scoring, serving |
 | `show.js` | Calls, announcements, ball and crowd sound |
 | `play.js` | Player strokes and movement, difficulty levels |
