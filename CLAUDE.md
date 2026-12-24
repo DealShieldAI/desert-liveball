@@ -26,6 +26,7 @@ Plain JavaScript drawn on one canvas. No framework and no build step. `index.htm
 | `play.js` | Player strokes and movement, difficulty levels |
 | `ink.js` | Tattoos |
 | `wear.js` | The shared 22 colors for everything worn |
+| `breaks.js` | Pausing and resuming king of the court |
 | `main.js` | Controls, game loop, keeping phone sound alive |
 | `board.js` | Leaderboard on the page |
 | `api/scores.js` | Leaderboard storage (Vercel Blob) |
