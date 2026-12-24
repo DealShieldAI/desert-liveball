@@ -71,3 +71,11 @@ const over1=matchOver;matchOver=function(won){const d=S.match.d;over1(won);$('tx
 {document.head.insertAdjacentHTML('beforeend','<style>.lvl{display:flex;align-items:center;gap:4px;margin:0 0 10px;font-size:15px;flex-wrap:wrap}.lvl span{font-weight:700;margin-right:6px}.lvl button{flex:1;min-height:40px;padding:0 8px;font-size:15px;background:#f1e0ba;color:var(--ink);border-radius:10px}.lvl button:hover{background:#e8d3a4}.lvl button[aria-pressed=true]{background:var(--ink);color:#fff}#row+.lvl{margin:12px 0 0}</style>');
   const all=[],make=t=>{const d=document.createElement('div');d.className='lvl';d.setAttribute('role','group');d.setAttribute('aria-label','Difficulty');d.innerHTML='<span>'+t+'</span>'+Object.entries(LEVELS).map(([k,v])=>`<button type="button" data-l="${k}">${v.n}</button>`).join('');d.onclick=e=>{const b=e.target.closest('button');if(b){level=b.dataset.l;store('dl-level',level);paint()}};all.push(d);return d},paint=()=>all.forEach(d=>d.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===level)));
   $('row').after(make('Locals'));$('mrow').before(make('Difficulty'));paint()}
+
+/* ---------- the javelina lives at the net: say how to lob him until one lands ---------- */
+{document.head.insertAdjacentHTML('beforeend','<style>#nudge{position:fixed;left:12px;right:12px;bottom:max(10px,2.5%);text-align:center;text-wrap:balance;font-weight:700;font-size:19px;color:#fff;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;pointer-events:none}</style>');
+  $('skip').insertAdjacentHTML('afterend','<div id="nudge" aria-live="polite" hidden></div>');
+  const how=matchMedia('(pointer:coarse)').matches?'He is at the net! Flick up as you lift to lob him.':'He is at the net! Press W to lob him.',step2=step;let knows=!!store('dl-lob');
+  step=function(h){step2(h);if(knows&&$('nudge').hidden)return;const b=S.ball,live=S.mode==='play'&&is('jav');
+    if(live&&b&&b.by==='you'&&b.kind==='lob'&&b.bn)store('dl-lob',knows=true);
+    const on=live&&!knows&&S.rally>0&&S.op.z<RZ-3;if($('nudge').hidden===on){$('nudge').textContent=on?how:'';$('nudge').hidden=!on}}}
