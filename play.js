@@ -83,4 +83,8 @@ const coach=[],touch=matchMedia('(pointer:coarse)').matches;
     return S.rally>0&&S.op.z<RZ-3&&(touch?'He is at the net! Flick up as you lift to lob him.':'He is at the net! Press W to lob him.')});
   // The tarantula: drop it short, then go around him. Stops once you have won a point that way.
   let around=!!store('dl-drop');const point2=point;point=function(won,why){if(won&&why==='Winner!'&&is('tar')&&S.op.tire>-1.5)store('dl-drop',around=true);point2(won,why)};
-  coach.push(()=>!around&&is('tar')&&(worn()?'He is worn out. Hit to the open side!':S.rally>0&&S.op.z<RZ-5&&(touch?'He covers the net! Flick down as you lift for a drop shot.':'He covers the net! Press S for a drop shot.')))}
+  coach.push(()=>!around&&is('tar')&&(worn()?'He is worn out. Hit to the open side!':S.rally>0&&S.op.z<RZ-5&&(touch?'He covers the net! Flick down as you lift for a drop shot.':'He covers the net! Press S for a drop shot.')))
+  // The tour locals: one reminder each until you have beaten them with a clean winner.
+  let got=store('dl-tour')||'';const point3=point;point=function(won,why){const k=RIVALS[S.lv].k;if(won&&why==='Winner!'&&['krat','quail','chuck'].includes(k)&&!got.includes(k))store('dl-tour',got+=k+' ');point3(won,why)};
+  const say3={krat:()=>'He jumps early! Hit the other way.',quail:()=>S.op.scat>0?'The chicks are scattered. Put it away!':'Hit it at the chicks. They only pop it up.',chuck:()=>spent()?'He is out of air! Go for it!':'Keep it going. He is losing air.'};
+  coach.push(()=>{const k=RIVALS[S.lv].k;return say3[k]&&!got.includes(k)&&S.rally>0&&say3[k]()})}
