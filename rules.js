@@ -51,12 +51,14 @@ const wx=()=>S.king&&!S.match&&S.wx||null,wind=()=>{const w=wx();return w&&w.k==
 const push=(T,kind)=>wind()*(kind==='lob'?1.5:kind==='drop'?.8:1)*2/(T*T);
 
 /* ---------- game state and rules ---------- */
-let best=0,far=0,held=0,dare=null,met='';const LOOKS={shirt:['#ef6a48','#2f9aa8','#f2c23e','#d42a5b','#fff8ea','#3b4a8c'],hat:['#fff8ea','#17323a','#ef6a48','#e3f23c','#2f9aa8'],racket:['#e3f23c','#ff7fa5','#7fd6e8','#ff9a3c','#fff8ea'],skin:['#f0c8a0','#dba577','#c98058','#96593a','#643a26']},look={shirt:0,hat:0,racket:0,skin:2};let dressing=false;
-try{best=+localStorage.getItem('dl-best')||0;held=+localStorage.getItem('dl-held')||0;met=localStorage.getItem('dl-met')||'';const lk=JSON.parse(localStorage.getItem('dl-look')||'{}');for(const k in look)if(LOOKS[k][lk[k]])look[k]=lk[k];far=clamp(+localStorage.getItem('dl-far')||0,0,4)}catch(e){}
-const S={mode:'menu',king:false,n:0,to:4,lv:far,you:0,them:0,rally:0,hot:0,t:0,wait:0,ball:null,trail:[],mark:null,puffs:[],next:null,
+// helped: the best reign needed a second serve, so it is not a Perfect run.
+let helped=false,best=0,far=0,held=0,dare=null,met='';const LOOKS={shirt:['#ef6a48','#2f9aa8','#f2c23e','#d42a5b','#fff8ea','#3b4a8c'],hat:['#fff8ea','#17323a','#ef6a48','#e3f23c','#2f9aa8'],racket:['#e3f23c','#ff7fa5','#7fd6e8','#ff9a3c','#fff8ea'],skin:['#f0c8a0','#dba577','#c98058','#96593a','#643a26']},look={shirt:0,hat:0,racket:0,skin:2};let dressing=false;
+try{best=+localStorage.getItem('dl-best')||0;held=+localStorage.getItem('dl-held')||0;helped=localStorage.getItem('dl-helped')==='1';met=localStorage.getItem('dl-met')||'';const lk=JSON.parse(localStorage.getItem('dl-look')||'{}');for(const k in look)if(LOOKS[k][lk[k]])look[k]=lk[k];far=clamp(+localStorage.getItem('dl-far')||0,0,4)}catch(e){}
+// saves: second serves in hand. spent2: how many this run has used.
+const S={saves:0,spent2:0,mode:'menu',king:false,n:0,to:4,lv:far,you:0,them:0,rally:0,hot:0,t:0,wait:0,ball:null,trail:[],mark:null,puffs:[],next:null,
  me:{x:0,tx:0,sw:9,side:1,run:0,cool:0,pend:null,yay:9},op:{x:0,z:RZ,sw:9,side:1,run:0,react:0,goal:null,yay:9,mad:9,tire:-9},hist:[],clip:null,rt:0,cut:0,drops:0,lobs:0,match:null,toss:null,second:false};
 const keys={};
-const save=()=>{try{localStorage.setItem('dl-best',best);localStorage.setItem('dl-far',far);localStorage.setItem('dl-held',held);localStorage.setItem('dl-met',met)}catch(e){}};
+const save=()=>{try{localStorage.setItem('dl-best',best);localStorage.setItem('dl-far',far);localStorage.setItem('dl-held',held);localStorage.setItem('dl-helped',helped?'1':'');localStorage.setItem('dl-met',met)}catch(e){}};
 
 function predict(b,line){            // where and when the ball crosses a line of depth
   let {x,y,z,vx,vy,vz,sx,sy}=b,t=0,n=b.bn;const h=1/120,wd=b.wd||0;
@@ -194,7 +196,7 @@ const RUNS=[[1.3,RZ+2.4],[5.9,RZ-.5],[5.2,NET+5.6],[1.5,NET+4.2]];
 function chick(b){const o=S.op;if(!is('quail')||!o.kids||o.scat>0||!b.bn||b.y>2.2||!o.kids.some(k=>Math.abs(k.x-b.x)<.66&&Math.abs(k.z-b.z)<1.3))return false;o.scat=3.6-.5*late();o.flee=o.x>=0?1:-1;o.peep=.1;o.pop=true;tone(1500,.05,.09,0,'sine',1.4);tone(1900,.05,.09,.1,'sine',1.3);return true}
 function over(won){
   if(S.match)return matchOver(won);
-  if(S.king&&won){S.n++;if(S.n>held){held=S.n;save()}const passed=dare&&S.n===dare.n+1;S.lv=pick();chime([392,523,659,784]);start();if(S.n===100)put3('King of the desert','You beat the mountain lion','win',3.4),S.wait+=3.4;if(passed)say('You passed '+dare.who+'!',1.4);return}
+  if(S.king&&won){S.n++;if(S.n>held){held=S.n;helped=S.spent2>0;save()}else if(S.n===held&&helped&&!S.spent2){helped=false;save()}const passed=dare&&S.n===dare.n+1;S.lv=pick();chime([392,523,659,784]);start();if(S.n===100)put3('King of the desert','You beat the mountain lion','win',3.4),S.wait+=3.4;if(passed)say('You passed '+dare.who+'!',1.4);return}
   S.mode='menu';S.ball=null;S.op.sw=9;S.op.run=0;const r=RIVALS[S.lv],score=S.you+' to '+S.them;
   if(S.king)card(r.n+' took the court',(S.n?'You held it against '+S.n+(S.n===1?' challenger':' challengers')+' in a row. ':'It went in the first match. ')+'The last one finished '+score+'.','Take it back',true,'Play the locals');
   else if(won&&S.lv===LAST){far=0;card('The court is yours','You beat all five locals, Bighorn included. Now see how long you can hold it.','King of the court',true,'Play the locals again')}
