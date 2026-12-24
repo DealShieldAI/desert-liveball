@@ -4,11 +4,11 @@ $('mute').insertAdjacentHTML('beforebegin','<button id="kp" aria-pressed="false"
 // A saved run is used up the moment you pick it back up, and a rally always plays out first, so a break never undoes a loss.
 let resting=false;const run=()=>{const r=store('dl-king');return r&&RIVALS[r.lv]&&r.n>=0&&r.you<3&&r.them<3?r:null};
 const rest=on=>{resting=on;$('kp').textContent=on?'After this point':'Pause';$('kp').setAttribute('aria-pressed',on)};
-function takeBreak(){const n=S.n,r=RIVALS[S.lv].n;store('dl-king',{n,lv:S.lv,you:S.you,them:S.them});rest(false);leave();$('kp').hidden=true;
+function takeBreak(){const n=S.n,r=RIVALS[S.lv].n;store('dl-king',{n,lv:S.lv,you:S.you,them:S.them,wx:S.wx});rest(false);leave();$('kp').hidden=true;
   card('Take a breather',(n?'You have held the court against '+n+(n===1?' challenger':' challengers')+'. ':'')+(S.you||S.them?'You are at '+S.you+' to '+S.them+' with '+r+'. ':r+' is up next. ')+'Your run will be here when you come back, even if you close the game.','Keep your run going',true,'Play the locals')}
 $('kp').onclick=e=>{e.currentTarget.blur();if(S.match||!S.king)return;if(S.mode==='ready')return takeBreak();if(S.mode!=='menu')rest(!resting)};
 {const begin1=begin,start1=start,feed1=feed,over1=over,hud1=hud,card1=card,board1=board2;
-  begin=function(k){const r=k===true&&run();if(k===true)store('dl-king',null);rest(false);begin1(k);if(!r)return;Object.assign(S,{n:r.n,lv:r.lv,you:r.you,them:r.them});start(true)};
+  begin=function(k){const r=k===true&&run();if(k===true)store('dl-king',null);rest(false);begin1(k);if(!r)return;Object.assign(S,{n:r.n,lv:r.lv,you:r.you,them:r.them,wx:r.wx||null});start(true)};
   start=function(keep){start1(keep);if(resting&&S.king&&!S.match)takeBreak()};
   feed=function(){resting&&S.king&&!S.match?takeBreak():feed1()};
   over=function(won){if(!won)rest(false);over1(won)};

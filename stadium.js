@@ -19,7 +19,7 @@ function fan(c,q,p,id,up){const[x,y,s]=p,h=n=>hash(id,n),shirt=SHIRTS[h(2)*11|0]
 function stands(c){for(const q of[-1,1]){const pt=(x,y,z)=>P(q*x,y,z),k=q>0?.9:1,wall=(x,a,b,col)=>poly(c,[pt(x,a,Z0),pt(x,b,Z0),pt(x,b,Z1),pt(x,a,Z1)],col),deck=(x0,x1,y,col)=>poly(c,[pt(x0,y,Z0),pt(x1,y,Z0),pt(x1,y,Z1),pt(x0,y,Z1)],col);
     const X=rowX(ROWS),Y=rowY(ROWS-1);poly(c,[pt(9.75,0,Z0),pt(10.1,0,Z0),pt(10.1,0,Z1),pt(9.75,0,Z1)],'rgba(90,30,30,.3)');
     // flags along the top
-    for(let i=0;i<7;i++){const z=Z1-1-i*4.7,a=pt(X,Y,z),s=a[2],col=['#ef6a48','#f2c23e','#2f9aa8','#fff4dc','#d42a5b'][i%5];line(c,[a,[a[0],a[1]-s*2.7]],Math.max(1,s*.07),'#fff4dc');poly(c,[[a[0],a[1]-s*2.7],[a[0]+s*1.15,a[1]-s*2.35],[a[0],a[1]-s*1.95]],col)}
+    for(let i=0;i<7;i++){const z=Z1-1-i*4.7,a=pt(X,Y,z),s=a[2],col=['#ef6a48','#f2c23e','#2f9aa8','#fff4dc','#d42a5b'][i%5];line(c,[a,[a[0],a[1]-s*2.7]],Math.max(1,s*.07),'#fff4dc');poly(c,[[a[0],a[1]-s*2.7],[a[0]+s*(blow()?1.6*Math.sign(blow()):1.15),a[1]-s*(blow()?2.45:2.35)],[a[0],a[1]-s*1.95]],col)}
     wall(X,Y,Y+.95,dark('#2f5d50',k));line(c,[pt(X,Y+.95,Z0),pt(X,Y+.95,Z1)],2,'#4f9a86');
     for(let i=ROWS-1;i>=0;i--){const x=rowX(i),y=rowY(i);deck(x,x+.95,y,dark(i%2?'#d9bf97':'#e4cca6',k));wall(x,i?rowY(i-1):0,y,i?dark('#b99b73',k):dark('#1d5a45',k));
       for(const[a,b]of[[9.4,10.7],[20.6,21.9]]){poly(c,[pt(x,y,a),pt(x+.95,y,a),pt(x+.95,y,b),pt(x,y,b)],dark('#fff4dc',k));if(i)poly(c,[pt(x,rowY(i-1),a),pt(x,y,a),pt(x,y,b),pt(x,rowY(i-1),b)],dark('#dcc7a0',k))}

@@ -19,13 +19,18 @@ const RIVALS=[
 const NEW=9,LATE=19;
 const NEAR=NET+3.4,is=k=>RIVALS[S.lv].k===k;
 // The tarantula reaches across the net, until a drop shot wears it out for a moment.
-const worn=()=>is('tar')&&S.op.tire>0,reach=()=>is('tar')?worn()?1.1:2.2:1.25;
+const worn=()=>is('tar')&&S.op.tire>0,late=()=>clamp((S.n-LATE)/80,0,1),reach=()=>is('tar')?worn()?1.35+.4*late():2.2:1.25;
 // The scorpion makes up its mind as your ball leaves, so the tail always has time to warn you. Never two stingers in a row.
-const sting=()=>is('sco')&&S.rally>1&&!S.op.last&&Math.random()<.24+clamp((S.n-LATE)/80,0,1)*.3;
+const sting=()=>is('sco')&&S.rally>1&&!S.op.last&&Math.random()<.24+late()*.3;
 // King of the court: each challenger you beat makes the next one quicker, steadier and harder hitting.
 const R=()=>{const r=RIVALS[S.lv];if(!S.king)return r;const n=S.match?S.match.n:Math.min(S.n,25);return{...r,spd:r.spd*(1+(r.k==='jav'?Math.min(n,6)*.03:r.k==='tar'?n*.02:n*.045)),err:r.err*.94**n,T:Math.max(r.min||.72,r.T*(1-n*.022)),smart:Math.min(.95,r.smart+n*.03)}};
 // Round 21 always brings the first scorpion and round 23 the first tarantula. After that they turn up a little more than the others.
 function pick(){if(S.n%5===4)return 5;if(S.n%10===7)return 8;if(S.n===20)return 9;if(S.n===22)return 10;const a=(S.n<2?[0,1,2]:S.n<LATE?[1,2,3,4,6,7]:[1,2,3,4,6,7,9,9,10,10]).filter(i=>i!==S.lv||S.n===0);return a[Math.random()*a.length|0]}
+
+// Weather, only in king of the court: {k:'wind',dir:-1 or 1,v:metres a shot drifts} or {k:'dust'}. weather.js decides when.
+const wx=()=>S.king&&!S.match&&S.wx||null,wind=()=>{const w=wx();return w&&w.k==='wind'?w.dir*w.v:0};
+// How hard the wind pushes this shot sideways. Lobs hang up there and get blown further, drop shots less.
+const push=(T,kind)=>wind()*(kind==='lob'?1.5:kind==='drop'?.8:1)*2/(T*T);
 
 /* ---------- game state and rules ---------- */
 let best=0,far=0,held=0,dare=null,met='';const LOOKS={shirt:['#ef6a48','#2f9aa8','#f2c23e','#d42a5b','#fff8ea','#3b4a8c'],hat:['#fff8ea','#17323a','#ef6a48','#e3f23c','#2f9aa8'],racket:['#e3f23c','#ff7fa5','#7fd6e8','#ff9a3c','#fff8ea'],skin:['#f0c8a0','#dba577','#c98058','#96593a','#643a26']},look={shirt:0,hat:0,racket:0,skin:2};let dressing=false;
@@ -36,15 +41,15 @@ const keys={};
 const save=()=>{try{localStorage.setItem('dl-best',best);localStorage.setItem('dl-far',far);localStorage.setItem('dl-held',held);localStorage.setItem('dl-met',met)}catch(e){}};
 
 function predict(b,line){            // where and when the ball crosses a line of depth
-  let {x,y,z,vx,vy,vz,sx,sy}=b,t=0,n=b.bn;const h=1/120;
-  while(t<4){t+=h;vy-=G*h;x+=vx*h;y+=vy*h;z+=vz*h;
+  let {x,y,z,vx,vy,vz,sx,sy}=b,t=0,n=b.bn;const h=1/120,wd=b.wd||0;
+  while(t<4){t+=h;vy-=G*h;vx+=wd*h;x+=vx*h;y+=vy*h;z+=vz*h;
     if(y<=0&&vy<0){y=0;vy*=-sy;vx=vx*sx+(line===ZC?b.bend||0:0);vz*=sx;if(++n>1)return null}
     if(vz<0?z<=line:z>=line)return{x,y,t}}
   return null}
 // The rival picks where to meet your ball: the baseline when they are back, otherwise whichever spot they can reach most easily.
 function plan(){
-  const b=S.ball,o=S.op,spd=R().spd*(worn()?.28:1),c=[];let{x,y,z,vx,vy,vz,sx,sy}=b,t=0,n=0;const h=1/120;
-  while(t<5){t+=h;vy-=G*h;x+=vx*h;y+=vy*h;z+=vz*h;if(y<=0&&vy<0){y=0;vy*=-sy;vx*=sx;vz*=sx;if(++n>1)break}
+  const b=S.ball,o=S.op,spd=R().spd*(worn()?.42+.2*late():1),c=[];let{x,y,z,vx,vy,vz,sx,sy}=b,t=0,n=0;const h=1/120,wd=b.wd||0;
+  while(t<5){t+=h;vy-=G*h;vx+=wd*h;x+=vx*h;y+=vy*h;z+=vz*h;if(y<=0&&vy<0){y=0;vy*=-sy;vx*=sx;vz*=sx;if(++n>1)break}
     if(z>RZ+3.5)break;if(y<2.4&&y>.05&&(n||z>NET+.8))c.push({x,z,t,n})}
   const line=c.find(p=>p.n&&p.z>=RZ-.4);
   if(line&&o.z>RZ-3)return line;
@@ -52,22 +57,24 @@ function plan(){
   return g||{x:o.x,z:o.z,t:99}}
 const home=()=>is('tar')?NET+2.4:is('jav')?NEAR+Math.min(2.4,S.lobs*.8):RZ-Math.min(2.4,S.drops*.6);
 function launch(x,y,z,tx,tz,T,by,netted,kind){
-  const mk=T=>({x,y,z,vx:(tx-x)/T,vz:(tz-z)/T,vy:(.5*G*T*T-y)/T,bn:0,by,age:0,kind,sx:kind==='drop'?.36:kind==='lob'?.6:.76,sy:kind==='drop'?.46:kind==='lob'?.55:.72});
+  // The rivals know the wind and aim into it, so their ball curves to its spot. Yours starts straight and drifts: aim into the wind yourself.
+  const mk=T=>({x,y,z,wd:push(T,kind),vx:(tx-x)/T-(by==='them'?push(T,kind)*T/2:0),vz:(tz-z)/T,vy:(.5*G*T*T-y)/T,bn:0,by,age:0,kind,sx:kind==='drop'?.36:kind==='lob'?.6:.76,sy:kind==='drop'?.46:kind==='lob'?.55:.72});
   let b=mk(T);
   if(netted){const t=Math.abs(NET-z)/Math.abs(b.vz);b.vy=(.5-y+.5*G*t*t)/t}
   else for(let i=0;i<40;i++){const t=(NET-z)/b.vz,h=y+b.vy*t-.5*G*t*t;if(h>(kind==='drop'?1.08:kind==='serve'||kind==='sting'?1.02:1.25))break;T*=1.04;b=mk(T)}
-  S.ball=b;S.trail.length=0;return b}
+  b.z0=tz;S.ball=b;S.trail.length=0;return b}
 function rivalHit(feed){
   const r=R(),o=S.op,b=S.ball,st=!feed&&o.st;o.last=st;o.st=false;
   const stretch=feed?0:Math.min(1,Math.hypot(b.x-o.x,b.z-o.z)/reach())*(b.kind==='drop'?1.25:1),rush=feed?0:clamp((Math.abs(b.vz)-9)/12,0,1);
   const bad=!feed&&Math.random()<r.err+((is('jav')||is('tar'))&&b.kind!=='lob'?.06*stretch**2+.02*rush:.2*stretch**2+.14*rush);
   let tx=feed?rnd(-1.8,1.8):rnd(.35,1)*r.wide*(Math.random()<r.smart?(S.me.x>0?-1:1):(Math.random()<.5?-1:1));
   const net=bad&&Math.random()<.5;if(bad&&!net)tx=Math.sign(tx||1)*rnd(4.7,5.6);
-  if(st&&!bad)tx=clamp(S.me.x+(S.me.x>0?-1:1)*rnd(.8,2.6),-3.2,3.2);if(!feed&&is('tar')&&b.kind==='drop')o.tire=2.7;
+  if(st&&!bad)tx=clamp(S.me.x+(S.me.x>0?-1:1)*rnd(.8,2.6),-3.2,3.2);if(!feed&&is('tar')&&b.kind==='drop')o.tire=2.4-.5*late();
   const x=feed?o.x+.6:b.x,y=feed?1.1:st?2.1:clamp(b.y,.3,1.9),z=feed?RZ-.4:b.z,easy=!feed&&b.kind==='lob'&&o.z>RZ-3;
   o.side=x>=o.x?1:-1;o.sw=0;
   const T=st?.6:(feed?1.65:r.T*rnd(.95,1.08))*(1-Math.min(S.rally,20)*.004)*(.72+.28*clamp((z-NET)/(RZ-NET),0,1))*(easy?.88:1);
   launch(x,y,z,tx,st?rnd(4.5,6.5):rnd(2.6,6),T,'them',net,st?'sting':undefined);
+  if(wind()&&!bad)for(let i=0,p;i<12&&(p=predict(S.ball,ZC))&&Math.abs(p.x)>5.2;i++){tx-=Math.sign(p.x)*.35;launch(x,y,z,tx,S.ball.z0,T,'them',net,st?'sting':undefined)}
   if(!feed)S.rally++;
   S.me.pend=null;const p=bad?null:predict(S.ball,ZC);if(is('rat')&&!feed)S.ball.bend=(S.ball.vx>0?1:-1)*rnd(2.4,3.4);
   S.mark=p&&{x:p.x,y:p.y,t:p.t,T:p.t};st?thock(1,200):thock(feed?.5:.8,180)}
@@ -123,7 +130,7 @@ function step(h){
   let d=clamp(m.tx-m.x,-7.5*h,7.5*h);if(!k&&(keys.used))d=0;
   m.x+=d;m.run=Math.abs(d)>.004?m.run+h*13:0;
   o.tire-=h;let gx=0,gz=home(),os=1.7,oz=2.2;
-  if(S.ball&&S.ball.by==='you'&&S.mode==='play'&&o.goal){o.react-=h;if(o.react<0){gx=o.goal.x;gz=o.goal.z;os=oz=r.spd;if(gz>o.z+1)os=oz=r.spd*(is('jav')?.2:is('tar')?.9:.36);if(worn())os=oz=r.spd*.28}else{gx=o.x;gz=o.z}}else if(is('jav')&&S.mode==='play')oz=5.5;else if(is('tar')&&S.mode==='play')os=worn()?.5:5.5;
+  if(S.ball&&S.ball.by==='you'&&S.mode==='play'&&o.goal){o.react-=h;if(o.react<0){gx=o.goal.x;gz=o.goal.z;os=oz=r.spd;if(gz>o.z+1)os=oz=r.spd*(is('jav')?.2:is('tar')?.9:.36);if(worn())os=oz=r.spd*(.42+.2*late())}else{gx=o.x;gz=o.z}}else if(is('jav')&&S.mode==='play')oz=5.5;else if(is('tar')&&S.mode==='play')os=worn()?1.1+.8*late():5.5;
   if(S.mode==='point'||S.mode==='menu'||S.mode==='oserve'){gx=o.x;gz=o.z}
   if(S.mode==='oserve'&&(S.wait-=h)<=0)theirServe();
   let ax=gx-o.x,az=gz-o.z,al=Math.hypot(ax,az)||1,am=Math.min(al,(os===1.7?Math.hypot(os*ax/al,oz*az/al):os)*h);
@@ -132,7 +139,7 @@ function step(h){
   S.puffs=S.puffs.filter(p=>p.l>0);
   if(S.mark){const k=S.mark;k.t-=h;if(k.to!==undefined)k.x+=(k.to-k.x)*Math.min(1,h*14)}
   const b=S.ball;
-  if(b){const z0=b.z;b.age+=h;b.vy-=G*h;b.x+=b.vx*h;b.y+=b.vy*h;b.z+=b.vz*h;
+  if(b){const z0=b.z;b.age+=h;b.vy-=G*h;if(b.wd)b.vx+=b.wd*h;b.x+=b.vx*h;b.y+=b.vy*h;b.z+=b.vz*h;
     S.trail.push([b.x,b.y,b.z]);if(S.trail.length>16)S.trail.shift();
     if((z0-NET)*(b.z-NET)<=0&&z0!==b.z&&b.y<.98&&S.mode==='play'){b.vz*=-.06;b.vx*=.2;b.z=z0;point(b.by==='them','Into the net')}
     if(b.y<=0&&b.vy<0){b.y=0;b.vy*=-b.sy;b.vx*=b.sx;b.vz*=b.sx;if(!b.bn++&&b.bend){b.vx+=b.bend;const p=predict({...b,bend:0},ZC);if(p&&S.mark)S.mark.to=p.x}
