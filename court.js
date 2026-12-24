@@ -45,7 +45,7 @@ function sign(c,x,base,w){ // Center court: a tennis ball setting behind the mou
 const blow=()=>{const w=wind();return Math.sign(w)*Math.min(1,.55+Math.abs(w)*.35)*(w?1:0)},turning=()=>S.king&&!S.match&&S.n>=LATE&&!calm&&!place();
 // King of the court goes on tour: ten rounds in each place, morning to night, then home again. The court, stands and signs always come along. See places.js.
 const PLACES=[null],place=()=>S.king&&!S.match?Math.floor(S.n/10)%PLACES.length:0;let bulbs=[];
-const phase=()=>{if(S.mode==='menu'&&!S.king)return[0,0,1,1,2][Math.min(S.lv,4)];if(S.king){const n=S.n%10;return n<3?0:n<5?1:2}return[0,0,1,1,2][S.lv]};
+const phase=()=>{if(S.mode==='menu'&&!S.king)return[0,0,1,1,2][Math.min(S.lv,4)];if(S.king){if(S.n>89&&S.n<100)return 2;const n=S.n%10;return n<3?0:n<5?1:2}return[0,0,1,1,2][S.lv]};
 let lit='';const light=()=>{const k=phase()+'-'+(S.king?S.n:S.lv)+(wind()?'w'+wind():'')+(turning()?'t':'');if(k!==lit&&W){lit=k;size()}};
 const SKY=[['#35a9b8','#a5dcd4','#ffe9c2'],['#4f7fae','#f59a72','#ffd792'],['#2b4a80','#5470ad','#9aa6d6']];
 let nt=false;function glow(c,x,y,rad,col){const g=c.createRadialGradient(x,y,0,x,y,rad);g.addColorStop(0,col);g.addColorStop(1,'rgba(255,220,150,0)');c.fillStyle=g;c.fillRect(x-rad,y-rad,rad*2,rad*2)}

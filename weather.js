@@ -1,7 +1,7 @@
 /* ---------- weather in king of the court, from round 20: wind, then dust storms ---------- */
 // About one round in three: a coin toss after a clear round, never two in a row. Round 20 always opens with wind and round 35 with dust.
 function forecast(n,lv,want){const round=n+1;if(!want&&round<20)return null;const v=.6+clamp((round-20)/80,0,1)*.8,soft=RIVALS[lv].k==='tar'?.6:1,windy={k:'wind',dir:Math.random()<.5?-1:1,v:v*soft},dusty={k:'dust',t:0};
-  if(want)return{wind:windy,dust:dusty}[want]||null;if(round>20&&round<24||round===31||round===34)return null;if(round===20)return windy;if(round===35)return dusty;
+  if(want)return{wind:windy,dust:dusty}[want]||null;if(round>20&&round<24||round===31||round===34||round>40&&round<100&&round%10===1||round===100)return null;if(round===20)return windy;if(round===35)return dusty;
   if(S.wx||Math.random()<.5)return null;
   // The owl's ball already goes dark, so she only plays in the dust from round 60.
   return round<35||Math.random()<.5||RIVALS[lv].k==='owl'&&round<60?windy:dusty}

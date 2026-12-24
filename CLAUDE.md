@@ -21,7 +21,7 @@ Plain JavaScript drawn on one canvas. No framework and no build step. `index.htm
 | `people.js` | The human player and the "Your player" picker |
 | `bananas.js` | Banana outfits, for Zack |
 | `stadium.js` | Crowd, umpire, ball kids, LED scoreboard |
-| `guests.js` | Extra opponents. Scorpion and tarantula only appear in king of the court, from round 20. So do the tour locals, each starting in its own place: kangaroo rat (Joshua Tree), quail family (Indian Wells), chuckwalla (Indian Canyons) |
+| `guests.js` | Extra opponents. Scorpion and tarantula only appear in king of the court, from round 20. So do the tour locals, each starting in its own place: kangaroo rat (Joshua Tree), quail family (Indian Wells), chuckwalla (Indian Canyons), raven (Desert Fest), vulture (Salton Sea), kit fox (Anza Borrego), bobcat (San Jacinto), sand lizard (White Sands). The mountain lion is the boss of round 100 and borrows a different animal's style each point |
 | `match.js` | Sets, tiebreaks, ad scoring, serving |
 | `show.js` | Calls, announcements, ball and crowd sound |
 | `play.js` | Player strokes and movement, difficulty levels |
