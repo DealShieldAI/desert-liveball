@@ -6,6 +6,8 @@ function forecast(n,lv,want){const round=n+1;if(!want&&round<20)return null;cons
   // The owl's ball already goes dark, so she only plays in the dust from round 60.
   return round<35||Math.random()<.5||RIVALS[lv].k==='owl'&&round<60?windy:dusty}
 {const pick0=pick,begin0=begin;pick=function(){const lv=pick0();S.wx=forecast(S.n,lv);return lv};begin=function(k){S.wx=null;begin0(k)}}
+// Up on the mountain it snows instead.
+const grit=()=>PLACES[place()]?.snow?'SNOW':'DUST';
 const live=()=>S.mode==='play'||S.mode==='ready'||S.mode==='point';
 
 /* ---------- the scoreboard ---------- */
@@ -14,11 +16,11 @@ const arrow=(x,y,d,col,k=1)=>{lx.fillStyle=col;for(let r=0;r<7;r++){const o=3-Ma
     if(e.wx.k==='wind'){if(!calm)for(let i=0;i<9;i++){const u=((a*(34+i*5)+i*31)%(LW+20))-10,x=d>0?u:LW-u;lx.fillStyle='#123c49';lx.fillRect(Math.round(x),(i*7+2)%LH,8,1)}
       dots('WIND',d>0?3:33,2,col,2);const on=calm?3:a*7%4|0;for(let i=0;i<3;i++)arrow(d>0?48+i*9:22-i*9,5,d,i<on||calm?L1.yellow:'#4a4712',1);dots('ADVISORY',(LW-wide('ADVISORY'))/2,20,a%.5<.32||calm?L1.white:'#6b6256')}
     else{if(!calm)for(let i=0;i<60;i++){lx.fillStyle=i%3?'#4a2f10':'#7a4d18';lx.fillRect(Math.round((hash(i,3)*LW+a*(20+hash(i,4)*50))%LW),Math.round(hash(i,5)*LH),2,1)}
-      dots('DUST',(LW-wide('DUST',2))/2,1,col,2);dots('STORM',(LW-wide('STORM',2))/2,16,a%.5<.32||calm?col:'#7a5312',2)}}
+      dots(grit(),(LW-wide(grit(),2))/2,1,col,2);dots('STORM',(LW-wide('STORM',2))/2,16,a%.5<.32||calm?col:'#7a5312',2)}}
   // The arrow stays up beside your score for the whole round.
-  const s0=scores;scores=function(){s0();const w=wx();if(!w)return;if(w.k==='wind'){const on=calm?2:now()*4%3|0;for(let i=0;i<3;i++)arrow(w.dir>0?34+i*6:46-i*6,2,w.dir,i===on||calm?L1.cyan:'#17505f')}else dots('DUST',38,2,dusk()>.05&&!calm&&now()%.5<.25?'#7a5312':L1.amber)};
+  const s0=scores;scores=function(){s0();const w=wx();if(!w)return;if(w.k==='wind'){const on=calm?2:now()*4%3|0;for(let i=0;i<3;i++)arrow(w.dir>0?34+i*6:46-i*6,2,w.dir,i===on||calm?L1.cyan:'#17505f')}else dots(grit(),38,2,dusk()>.05&&!calm&&now()%.5<.25?'#7a5312':L1.amber)};
   // The weather is announced as the round starts, and again when you come back from a break. Then the challenger, as always.
-  const start0=start;start=function(keep){start0(keep);const w=wx();if(!w)return;const next=BD.cur;w.t=0;BD.q.length=0;BD.cur={t:'',theme:'big',s:2.2,wx:w,t0:S.t,n0:now()};if(next)BD.q.push(next);S.wait+=2.2;$('say').textContent=w.k==='wind'?'Wind advisory, blowing '+(w.dir>0?'right':'left'):'Dust storm'}}
+  const start0=start;start=function(keep){start0(keep);const w=wx();if(!w)return;const next=BD.cur;w.t=0;BD.q.length=0;BD.cur={t:'',theme:'big',s:2.2,wx:w,t0:S.t,n0:now()};if(next)BD.q.push(next);S.wait+=2.2;$('say').textContent=w.k==='wind'?'Wind advisory, blowing '+(w.dir>0?'right':'left'):grit()==='SNOW'?'Snow storm':'Dust storm'}}
 
 /* ---------- the dust: rolls in, hides the far side for a few seconds, clears ---------- */
 // First gust a moment into the round. Later rounds bring slightly longer gusts, with shorter breaks between them.
@@ -27,10 +29,10 @@ let cloud=null;function puffs2(){cloud=document.createElement('canvas');cloud.wi
 // Painted small and stretched, which is quick on a phone and keeps the edges soft. The top rolls like a real wall of dust.
 const haze=document.createElement('canvas');
 function dust(){const k=dusk();if(!k)return;if(!cloud)puffs2();const b=boardAt(),top=b.y+b.h*1.04,bot=P(0,0,NET)[1]+H*.02,h=bot-top,q=.3,w=Math.ceil(W*q),t=calm?0:S.t,c=haze.getContext('2d'),hh=Math.ceil(h*q);
-  if(haze.width!==w||haze.height!==hh){haze.width=w;haze.height=hh}c.globalCompositeOperation='source-over';c.globalAlpha=1;c.clearRect(0,0,w,hh);c.fillStyle=nt?'#6d5590':'#e0aa72';
+  if(haze.width!==w||haze.height!==hh){haze.width=w;haze.height=hh}c.globalCompositeOperation='source-over';c.globalAlpha=1;c.clearRect(0,0,w,hh);const pale=PLACES[place()]?.haze;c.fillStyle=nt?pale?'#8f86bd':'#6d5590':pale||'#e0aa72';
   const mid=Math.abs,roll2=x=>{const e=mid(x-w/2)/w,u=x/w*(W/H+.6);return hh*(.03+(.5-Math.min(.5,e))*.02+.1*mid(Math.sin(u*7+t*.9))*(.3+e*1.4)+.05*mid(Math.sin(u*17-t*1.3)))};
   c.beginPath();c.moveTo(0,hh);for(let x=0;x<=w;x+=4)c.lineTo(x,roll2(x));c.lineTo(w+4,hh);c.fill();
-  c.globalCompositeOperation='source-atop';const cw=Math.max(w,hh*2.4);for(const[sp,y,a]of[[.16,-.1,1],[.3,.12,.8]]){const x=Math.round(-((t*sp+y+1)%1)*cw);c.globalAlpha=a*(nt?.4:1);for(let i=0;i<3;i++)if(x+i*cw<w)c.drawImage(cloud,Math.round(x+i*cw),hh*y,Math.ceil(cw)+1,hh*1.15)}
+  c.globalCompositeOperation='source-atop';const cw=Math.max(w,hh*2.4);for(const[sp,y,a]of[[.16,-.1,1],[.3,.12,.8]]){const x=Math.round(-((t*sp+y+1)%1)*cw);c.globalAlpha=a*(pale?.16:nt?.4:1);for(let i=0;i<3;i++)if(x+i*cw<w)c.drawImage(cloud,Math.round(x+i*cw),hh*y,Math.ceil(cw)+1,hh*1.15)}
   c.globalAlpha=1;c.globalCompositeOperation='destination-out';const g=c.createLinearGradient(0,0,0,hh);g.addColorStop(0,'rgba(0,0,0,.6)');g.addColorStop(.1,'rgba(0,0,0,0)');g.addColorStop(.88,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,1)');c.fillStyle=g;c.fillRect(0,0,w,hh);
   cx.save();cx.globalAlpha=k*.97;cx.imageSmoothingEnabled=true;cx.drawImage(haze,0,top,W,h);cx.restore()}
 {const net0=net;net=function(){dust();net0()}}
@@ -58,4 +60,4 @@ function blowing(v){if(gust&&(gust.ac!==ac||!v||mute))hush();if(!ac||mute||!v)re
 {const step0=step;step=function(h){step0(h);const w=wx();if(w&&w.k==='dust'&&S.mode==='play')w.t+=h;blowing(!w||!live()?0:w.k==='wind'?.05+w.v*.05:.035+dusk()*.09)};
   // First time in each kind of weather, one line of help.
   let felt=store('dl-sky')||'';const over0=over;over=function(won){const w=wx();if(w&&!felt.includes(w.k))store('dl-sky',felt+=w.k+' ');over0(won)};
-  coach.push(()=>{const w=wx();if(!w||felt.includes(w.k)||S.rally>8)return;return w.k==='wind'?'Your shots drift '+(w.dir>0?'right':'left')+'. Aim a little '+(w.dir>0?'left':'right')+'.':dusk()>.3?'Trust the ring. The ball comes out of the dust at the net.':''})}
+  coach.push(()=>{const w=wx();if(!w||felt.includes(w.k)||S.rally>8)return;return w.k==='wind'?'Your shots drift '+(w.dir>0?'right':'left')+'. Aim a little '+(w.dir>0?'left':'right')+'.':dusk()>.3?'Trust the ring. The ball comes out of the '+grit().toLowerCase()+' at the net.':''})}
