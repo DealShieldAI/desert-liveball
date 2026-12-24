@@ -73,7 +73,7 @@ const DOT={A:'4699f999',B:'4e99e99e',C:'47888887',D:'4e99999e',E:'4f88e88f',F:'4
 const wide=(s,k=1)=>[...s].reduce((n,ch)=>n+(+(DOT[ch]||DOT[' '])[0]+1)*k,-k);
 function dots(s,x,y,col,k=1,ky=k){lx.fillStyle=col;x=Math.round(x);y=Math.round(y);for(const ch of s){const d=DOT[ch]||DOT[' '],w=+d[0];for(let r=0;r<7;r++){const v=parseInt(d[r+1],32);for(let i=0;i<w;i++)if(v>>(w-1-i)&1)lx.fillRect(x+i*k,y+r*ky,k,ky)}x+=(w+1)*k}}
 const L1={amber:'#ffae1a',red:'#ff4a30',green:'#46ff7a',yellow:'#eaff3a',white:'#fff1d8',cyan:'#4fdcff',pink:'#ff5fae',off:'#1c1a19'};
-const SHORT={hare:'J.RABBIT',road:'R.RUNNER',hum:'H.BIRD',rat:'RATTLER',krat:'KANGA RAT',quail:'QUAIL FAM'};
+const SHORT={hare:'J.RABBIT',road:'R.RUNNER',hum:'H.BIRD',rat:'RATTLER',krat:'KANGA RAT',quail:'QUAIL FAM',liz:'S.LIZARD',lion:'MTN LION'};
 // Numbers roll over like a real board when they change.
 const ROLL={};function roll(id,s,right,y,col){const r=ROLL[id]||(ROLL[id]={v:s,t:-9});if(r.v!==s){r.old=r.v;r.v=s;r.t=now()}const p=calm?1:Math.min(1,(now()-r.t)/.32);if(p>=1)return dots(s,right-wide(s)+1,y,col);
   lx.save();lx.beginPath();lx.rect(right-14,y,15,7);lx.clip();dots(r.old,right-wide(r.old)+1,y-9*p,col);dots(s,right-wide(s)+1,y+9*(1-p),col);lx.restore()}
