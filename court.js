@@ -86,7 +86,7 @@ function scene(c){nt=phase()===2;const ph=phase(),spot=PLACES[place()],sk=spot&&
       // glow sticks, lit palms, neon sign, blacklight lamps
       const gs=STICKS;for(const[,,p,id,on]of seats)if(on&&id%3===0)stick(c,p,id,.95);
       for(const q of[-1,1])neon('#8a5bff',9,()=>line(c,[P(q*10.1,1.08,-5),P(q*10.1,1.08,30.6)],2.5,'#b79aff'));
-      bulbs.forEach(([x,y],i)=>neon(gs[i%4],6,()=>oval(c,x,y,2.7,2.7,gs[i%4])));if(!spot)for(const[x,h,l]of[[.03,.15,1],[.1,.2,-1],[.2,.13,1],[.79,.17,-1],[.9,.19,-1],[.975,.15,1]])for(let i=0;i<6;i++){const col=gs[(i+(x*100|0))%4];neon(col,6,()=>oval(c,W*x+l*H*h*.012*i,top-H*h*(.1+i*.14),2,2,col))}
+      spot?.glow?.(c,far,top);bulbs.forEach(([x,y],i)=>neon(gs[i%4],6,()=>oval(c,x,y,2.7,2.7,gs[i%4])));if(!spot)for(const[x,h,l]of[[.03,.15,1],[.1,.2,-1],[.2,.13,1],[.79,.17,-1],[.9,.19,-1],[.975,.15,1]])for(let i=0;i<6;i++){const col=gs[(i+(x*100|0))%4];neon(col,6,()=>oval(c,W*x+l*H*h*.012*i,top-H*h*(.1+i*.14),2,2,col))}
       const w=sw;neon('#ff3fa4',16,()=>sign(c,sx,sy,w));neon('#ff3fa4',10,()=>{c.strokeStyle='#ff9ad2';c.lineWidth=2.5;c.strokeRect(sx-w/2-1,sy-w*1.11-1,w+2,w*.98+2)});
       c.globalCompositeOperation='screen';for(const x of W>H?[.73]:[])for(const q of[-1,1]){const X=W*x+q*H*.038,Y=top-H*.195;glow2(c,X,Y,H*.09,'rgba(150,90,255,.95)');line(c,[[X-H*.012,Y],[X+H*.012,Y]],6,'#d9c8ff')}}
     c.restore()}}

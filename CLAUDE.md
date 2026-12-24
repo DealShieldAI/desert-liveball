@@ -28,7 +28,7 @@ Plain JavaScript drawn on one canvas. No framework and no build step. `index.htm
 | `ink.js` | Tattoos |
 | `wear.js` | The shared 22 colors for everything worn |
 | `weather.js` | Wind and dust storms in king of the court, from round 20 |
-| `places.js` | The scenery behind king of the court: a new place every 10 rounds. Only the background changes, never the court, stands, scoreboard or sign |
+| `places.js` | The scenery behind king of the court: a new place every 10 rounds. Only the background changes, never the court, stands, scoreboard or sign. The festival and its art are made up, so keep real festival names and artworks out |
 | `breaks.js` | Pausing and resuming king of the court |
 | `main.js` | Controls, game loop, keeping phone sound alive |
 | `board.js` | Leaderboard on the page |
