@@ -45,6 +45,7 @@ Plain JavaScript drawn on one canvas. No framework and no build step. `index.htm
 - "King of the court" gets harder on purpose. Difficulty settings apply only to the locals and matches.
 - On the leaderboard, a reign that used a second serve is saved with `-h` at the end of its file name. Everything without it shows as a Perfect run, including every score from before second serves existed.
 - Never put a tip on screen during a rally. An opening must be visible in how the opponent looks and moves, and the tip must match it.
+- Every opponent shot that is meant to land in goes through `theirs()` in `rules.js`, not straight to `launch()`. It makes sure the ball reaches the player before its second bounce. Shots played from close to the net are the ones that used to die early.
 - Matches use ad scoring, and a tiebreak is won by 2.
 - Phones only start sound when a finger lifts. See the end of `main.js` before changing sound.
 - Check changes on a phone-sized screen as well as a computer.

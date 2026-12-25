@@ -83,6 +83,13 @@ function launch(x,y,z,tx,tz,T,by,netted,kind){
   if(netted){const t=Math.abs(NET-z)/Math.abs(b.vz);b.vy=(.5-y+.5*G*t*t)/t}
   else for(let i=0;i<40;i++){const t=(NET-z)/b.vz,h=y+b.vy*t-.5*G*t*t;if(h>(kind==='drop'?1.08:kind==='serve'||kind==='sting'?1.02:1.25))break;T*=1.04;b=mk(T)}
   b.z0=tz;S.ball=b;S.trail.length=0;return b}
+// Every shot of theirs that lands in has to get to you before its second bounce, no lower than LOW, or it could never be returned.
+// From close to the net a ball aimed at mid-court dies too soon, so it lands deeper instead. If that is not enough, it travels a little quicker.
+const LOW=.35,playable=()=>{const p=predict(S.ball,ZC);return!!p&&p.y>=LOW};
+function theirs(x,y,z,tx,tz,T,net,kind,deep=1.2){
+  let b=launch(x,y,z,tx,tz,T,'them',net,kind);if(net)return b;
+  for(let i=0;i<60&&!playable();i++){if(tz>deep)tz=Math.max(deep,tz-.25);else T*=.96;b=launch(x,y,z,tx,tz,T,'them',net,kind)}
+  return b}
 function rivalHit(feed){
   const r=R(),o=S.op,b=S.ball,st=!feed&&(o.st||is('krat')&&b.kind==='lob'),pop=o.pop;o.pop=false;o.hop=0;o.fast=false;o.dug=0;if(is('liz'))o.burrow=rnd(-3,3);o.last=st;o.st=false;
   const stretch=feed?0:Math.min(1,Math.hypot(b.x-o.x,b.z-o.z)/reach())*(b.kind==='drop'?1.25:1),rush=feed?0:clamp((Math.abs(b.vz)-9)/12,0,1);
@@ -92,9 +99,10 @@ function rivalHit(feed){
   if(st&&!bad)tx=clamp(S.me.x+(S.me.x>0?-1:1)*rnd(.8,2.6),-3.2,3.2);if(!feed&&is('tar')&&b.kind==='drop')o.tire=2.4-.5*late();if(!feed&&is('chuck')&&!spent()&&--o.air<1){o.tire=2.9-.4*late();o.air=0;tone(300,.07,.7,0,'sawtooth',.3)}if(pop)tx=clamp(b.x*.4,-1.6,1.6);
   const x=feed?o.x+.6:b.x,y=feed?1.1:is('krat')&&b.kind==='lob'?clamp(b.y,1.9,3.4):st?2.1:clamp(b.y,.3,1.9),z=feed?RZ-.4:b.z,easy=!feed&&b.kind==='lob'&&o.z>RZ-3;
   o.side=x>=o.x?1:-1;o.sw=0;
-  const T=pop?1.75:st?.6:(feed?1.65:r.T*rnd(.95,1.08))*(1-Math.min(S.rally,20)*.004)*(.72+.28*clamp((z-NET)/(RZ-NET),0,1))*(easy?.88:1);
-  launch(x,y,z,tx,pop?rnd(5.5,8):st?rnd(4.5,6.5):rnd(2.6,6),T,'them',net,st?'sting':undefined);
-  if(wind()&&!bad)for(let i=0,p;i<12&&(p=predict(S.ball,ZC))&&Math.abs(p.x)>5.2;i++){tx-=Math.sign(p.x)*.35;launch(x,y,z,tx,S.ball.z0,T,'them',net,st?'sting':undefined)}
+  // A chick's pop-up is soft, but it comes at a pace you can time.
+  const T=pop?1.05+.15*clamp((z-NET)/(RZ-NET),0,1):st?.6:(feed?1.65:r.T*rnd(.95,1.08))*(1-Math.min(S.rally,20)*.004)*(.72+.28*clamp((z-NET)/(RZ-NET),0,1))*(easy?.88:1);
+  const kind=st?'sting':undefined;(bad?launch(x,y,z,tx,rnd(2.6,6),T,'them',net,kind):theirs(x,y,z,tx,pop?rnd(3.2,4.6):st?rnd(4.5,6.5):rnd(2.6,6),T,net,kind));
+  if(wind()&&!bad)for(let i=0,p;i<12&&(p=predict(S.ball,ZC))&&Math.abs(p.x)>5.2;i++){tx-=Math.sign(p.x)*.35;theirs(x,y,z,tx,S.ball.z0,T,net,kind)}
   if(!feed)S.rally++;
   S.me.pend=null;const p=bad?null:predict(S.ball,ZC);if(is('rat')&&!feed)S.ball.bend=(S.ball.vx>0?1:-1)*rnd(2.4,3.4);
   S.mark=p&&{x:p.x,y:p.y,t:p.t,T:p.t};if(is('fox')&&!feed&&p&&Math.random()<.6+.2*late()){S.mark.real=p.x;S.mark.x=clamp(Math.abs(p.x)<1.2?(p.x>0?-3:3):-p.x,-4,4)}st?thock(1,200):thock(feed?.5:.8,180)}
@@ -193,7 +201,7 @@ function habits(h){const o=S.op,b=S.ball;
 // Where each chick bolts to: how far across on mom's side, and how deep.
 const RUNS=[[1.3,RZ+2.4],[5.9,RZ-.5],[5.2,NET+5.6],[1.5,NET+4.2]];
 // A chick can pop your ball back, soft and short. That scatters the family for a moment.
-function chick(b){const o=S.op;if(!is('quail')||!o.kids||o.scat>0||!b.bn||b.y>2.2||!o.kids.some(k=>Math.abs(k.x-b.x)<.66&&Math.abs(k.z-b.z)<1.3))return false;o.scat=3.6-.5*late();o.flee=o.x>=0?1:-1;o.peep=.1;o.pop=true;tone(1500,.05,.09,0,'sine',1.4);tone(1900,.05,.09,.1,'sine',1.3);return true}
+function chick(b){const o=S.op;if(!is('quail')||!o.kids||o.scat>0||!b.bn||b.y>2.2||!o.kids.some(k=>Math.abs(k.x-b.x)<.66&&Math.abs(k.z-b.z)<1.3))return false;o.scat=2.7-.35*late();o.flee=o.x>=0?1:-1;o.peep=.1;o.pop=true;tone(1500,.05,.09,0,'sine',1.4);tone(1900,.05,.09,.1,'sine',1.3);return true}
 function over(won){
   if(S.match)return matchOver(won);
   if(S.king&&won){S.n++;if(S.n>held){held=S.n;helped=S.spent2>0;save()}else if(S.n===held&&helped&&!S.spent2){helped=false;save()}const passed=dare&&S.n===dare.n+1;S.lv=pick();chime([392,523,659,784]);start();if(S.n===100)put3('King of the desert','You beat the mountain lion','win',3.4),S.wait+=3.4;if(passed)say('You passed '+dare.who+'!',1.4);return}
