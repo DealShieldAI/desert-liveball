@@ -44,7 +44,7 @@ function serveTap(){const m=S.me;if(!S.toss){S.toss={t:0};hints();return}
   launch(m.x+.2,2.7,ZC,clamp(x,-3.95,3.95),bad&&!net?rnd(18.9,20.2):rnd(15.8,17.6),(safe?[1.15,.92,.8]:[1,.76,.51+a*.9])[q],'you',net,'serve');S.ball.sv=k;radar();if(!bad)S.match.top=Math.max(S.match.top||0,S.mph);
   const corner=Math.abs(x)>2.9||Math.abs(x)<1;S.op.react=q===2&&!safe?corner&&Math.random()<.42?.9:.46:.32;S.op.goal=plan();m.tx=m.x;say(q===2?S.mph+' mph!':(d<0?'Early, ':'Late, ')+S.mph+' mph',.7);thock(q===2?1.1:.7,q===2?340:230);for(let i=0;i<5;i++)puff(m.x+.2,2.7,ZC,'#e3f23c')}
 function theirServe(){const r=R(),o=S.op,k=side(),safe=S.second,bad=Math.random()<(safe?.05+r.err*.6:.2+r.err),net=bad&&Math.random()<.5;
-  S.mode='play';o.sw=0;launch(o.x+.4,3.1,RZ-.4,k*(Math.random()<r.smart?rnd(2.4,3.6):rnd(.7,2.4)),bad&&!net?rnd(3.9,4.9):rnd(6.1,7.8),r.T*(safe?.84:.62),'them',net,'serve');S.ball.sv=k;say(radar()+' mph',.7);
+  S.mode='play';o.sw=0;const tx=k*(Math.random()<r.smart?rnd(2.4,3.6):rnd(.7,2.4)),T=r.T*(safe?.84:.62);bad?launch(o.x+.4,3.1,RZ-.4,tx,net?rnd(6.1,7.8):rnd(3.9,4.9),T,'them',net,'serve'):theirs(o.x+.4,3.1,RZ-.4,tx,rnd(6.1,7.8),T,false,'serve',5.8);S.ball.sv=k;say(radar()+' mph',.7);
   const p=bad?null:predict(S.ball,ZC);if(is('rat'))S.ball.bend=(S.ball.vx>0?1:-1)*rnd(1.6,2.4);S.mark=p&&{x:p.x,y:p.y,t:p.t,T:p.t};thock(.9,200)}
 function fault(){const m=S.match,mine=m.srv===0;S.mark=null;S.me.pend=null;
   if(S.second){S.ball.sv=0;if(mine)m.df++;point(!mine,'Double fault');return}
