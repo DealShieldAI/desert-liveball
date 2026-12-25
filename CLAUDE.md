@@ -31,6 +31,7 @@ Plain JavaScript drawn on one canvas. No framework and no build step. `index.htm
 | `places.js` | The scenery behind king of the court: a new place every 10 rounds. Only the background changes, never the court, stands, scoreboard or sign. The festival and its art are made up, so keep real festival names and artworks out |
 | `breaks.js` | Pausing and resuming king of the court |
 | `tips.js` | King of the court tips: one line of 8 words or fewer, before the first serve only, play waits for a tap. Shown the first time you face someone and again after losing to them |
+| `serves.js` | Second serves: one earned every 20 rounds held, 3 at most, used automatically to replay a lost round from 0-0 |
 | `main.js` | Controls, game loop, keeping phone sound alive |
 | `board.js` | Leaderboard on the page |
 | `api/scores.js` | Leaderboard storage (Vercel Blob) |
@@ -42,6 +43,7 @@ Plain JavaScript drawn on one canvas. No framework and no build step. `index.htm
 - Leaderboard looks are limited to 60 characters, one per option type.
 - Preview links are not private: anyone with the link can open them. They also use the SAME leaderboard as the live site, so do not post test scores.
 - "King of the court" gets harder on purpose. Difficulty settings apply only to the locals and matches.
+- On the leaderboard, a reign that used a second serve is saved with `-h` at the end of its file name. Everything without it shows as a Perfect run, including every score from before second serves existed.
 - Never put a tip on screen during a rally. An opening must be visible in how the opponent looks and moves, and the tip must match it.
 - Matches use ad scoring, and a tiebreak is won by 2.
 - Phones only start sound when a finger lifts. See the end of `main.js` before changing sound.
