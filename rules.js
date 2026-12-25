@@ -58,6 +58,9 @@ try{best=+localStorage.getItem('dl-best')||0;held=+localStorage.getItem('dl-held
 const S={saves:0,spent2:0,mode:'menu',king:false,n:0,to:4,lv:far,you:0,them:0,rally:0,hot:0,t:0,wait:0,ball:null,trail:[],mark:null,puffs:[],next:null,
  me:{x:0,tx:0,sw:9,side:1,run:0,cool:0,pend:null,yay:9},op:{x:0,z:RZ,sw:9,side:1,run:0,react:0,goal:null,yay:9,mad:9,tire:-9},hist:[],clip:null,rt:0,cut:0,drops:0,lobs:0,match:null,toss:null,second:false};
 const keys={};
+// Whole names only: 'krat' has 'rat' inside it, so meeting the kangaroo rat used to unlock the rattlesnake too.
+// Anyone who already got the rattlesnake that way keeps it. 'v2' marks a list that has been through this.
+const hasMet=k=>met.split(' ').includes(k);if(!hasMet('v2'))met+=(hasMet('krat')&&!hasMet('rat')?'rat ':'')+'v2 ';
 const save=()=>{try{localStorage.setItem('dl-best',best);localStorage.setItem('dl-far',far);localStorage.setItem('dl-held',held);localStorage.setItem('dl-helped',helped?'1':'');localStorage.setItem('dl-met',met)}catch(e){}};
 
 function predict(b,line){            // where and when the ball crosses a line of depth
@@ -153,7 +156,7 @@ function point(won,why){
 const STYLES=[['bob','a bobcat'],['krat','a kangaroo rat'],['raven','a raven'],['sco','a scorpion'],['fox','a kit fox']];
 function feed(){S.op.as=null;if(RIVALS[S.lv].k==='lion'){const w=STYLES[(S.you+S.them+S.n)%5];S.op.as=w[0]}S.mode='play';S.rally=0;S.hot=0;S.puffs.length=0;S.ball=null;S.op.x*=.3;S.op.z=is('jav')||is('tar')?RZ:home();S.op.goal=null;S.op.st=S.op.last=S.op.pop=false;S.op.hop=0;S.op.air=4;S.op.scat=0;S.op.kids=null;S.op.tire=-9;S.op.mem=[];S.op.fast=false;S.op.dug=0;S.op.burrow=0;rivalHit(true);hud()}
 function begin(k){S.king=k;S.to=k?3:4;if(k){S.n=0;S.lv=pick()}else S.lv=far;start()}
-function start(keep){if(!keep)S.you=S.them=0;S.op.st=S.op.last=S.op.pop=false;S.op.hop=0;S.op.air=4;S.op.scat=0;S.op.kids=null;S.op.tire=-9;S.op.mem=[];S.op.fast=false;S.op.dug=0;S.op.burrow=0;S.drops=S.lobs=0;S.op.z=RZ;S.op.yay=S.op.mad=S.me.yay=9;S.hist.length=0;S.clip=null;light();S.op.x=0;S.me.x=S.me.tx=0;$('card').hidden=true;$('hud').hidden=false;S.mode='ready';S.wait=S.king?1.4:.8;S.ball=null;S.next='feed';const q=RIVALS[S.lv];if(S.king&&q.tip&&!met.includes(q.k)){met+=q.k+' ';save()}say(S.king?(S.n%10===5?'Lights out! Next: ':S.n?'Next: ':'First up: ')+q.n:'First to '+S.to,S.king?1.3:.8);hud()}
+function start(keep){if(!keep)S.you=S.them=0;S.op.st=S.op.last=S.op.pop=false;S.op.hop=0;S.op.air=4;S.op.scat=0;S.op.kids=null;S.op.tire=-9;S.op.mem=[];S.op.fast=false;S.op.dug=0;S.op.burrow=0;S.drops=S.lobs=0;S.op.z=RZ;S.op.yay=S.op.mad=S.me.yay=9;S.hist.length=0;S.clip=null;light();S.op.x=0;S.me.x=S.me.tx=0;$('card').hidden=true;$('hud').hidden=false;S.mode='ready';S.wait=S.king?1.4:.8;S.ball=null;S.next='feed';const q=RIVALS[S.lv];if(S.king&&q.tip&&!hasMet(q.k)){met+=q.k+' ';save()}say(S.king?(S.n%10===5?'Lights out! Next: ':S.n?'Next: ':'First up: ')+q.n:'First to '+S.to,S.king?1.3:.8);hud()}
 function step(h){
   if(S.mode==='replay'){S.rt+=h*.5;if(S.rt*120>=S.clip.length){$('skip').hidden=true;$('say').classList.remove('on');S.clip=null;over(true)}return}
   if(S.mode==='serve')return serveStep(h);
