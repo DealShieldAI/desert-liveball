@@ -69,7 +69,11 @@ const BD={cur:null,q:[],mph:0,by:'',at:-9},now=()=>performance.now()/1000;
 // t: the big words, sub: the line under them, look: which show to run, s: seconds on screen.
 function put3(t,sub,theme,s,then){const e={t,sub,theme,s};if(then&&BD.cur)BD.q.push(e);else{BD.cur=e;e.t0=S.t;e.n0=now();if(!then)BD.q.length=0}}
 // Letters: width, then seven rows of lights.
-const DOT={A:'4699f999',B:'4e99e99e',C:'47888887',D:'4e99999e',E:'4f88e88f',F:'4f88e888',G:'478bb997',H:'4999f999',I:'37222227',J:'41111996',K:'499aca99',L:'4888888f',M:'5hrllhhh',N:'49ddbb99',O:'46999996',P:'4e99e888',Q:'469999b7',R:'4e99ea99',S:'4788611e',T:'5v444444',U:'49999996',V:'5hhhhaa4',W:'5hhhllra',X:'49966699',Y:'5hha4444',Z:'4f12248f',0:'46999996',1:'32622227',2:'4691248f',3:'4e11611e',4:'4999f111',5:'4f88e11e',6:'4688e996',7:'4f112244',8:'46996996',9:'46997116','!':'11111101','?':'46912202','.':'10000001',',':'20000012',':':'10010010','-':'30007000','/':'31122444',"'":'11100000',' ':'20000000'};
+const DOT={A:'4699f999',B:'4e99e99e',C:'47888887',D:'4e99999e',E:'4f88e88f',F:'4f88e888',G:'478bb997',H:'4999f999',I:'37222227',J:'41111996',K:'499aca99',L:'4888888f',M:'5hrllhhh',N:'49ddbb99',O:'46999996',P:'4e99e888',Q:'469999b7',R:'4e99ea99',S:'4788611e',T:'5v444444',U:'49999996',V:'5hhhhaa4',W:'5hhhllra',X:'49966699',Y:'5hha4444',Z:'4f12248f',0:'46999996',1:'32622227',2:'4691248f',3:'4e11611e',4:'4999f111',5:'4f88e11e',6:'4688e996',7:'4f112244',8:'46996996',9:'46997116','!':'11111101','?':'46912202','.':'10000001',',':'20000012',':':'10010010','-':'30007000','/':'31122444',"'":'11100000',' ':'20000000',
+  // Narrow letters and numbers, for HELD, RALLY, GOAL and DUST, so three-digit numbers fit beside them.
+  h:'35557555',e:'37446447',l:'34444447',d:'36555556',r:'36556555',a:'32557555',y:'35552222',g:'33445553',o:'32555552',u:'35555557',s:'33442116',t:'37222222',n:'36555555',w:'35555775',
+  '⁰':'37555557','¹':'32622227','²':'37117447','³':'37117117','⁴':'35557111','⁵':'37447117','⁶':'37447557','⁷':'37111222','⁸':'37557557','⁹':'37557117'};
+const thin=n=>String(n).replace(/\d/g,d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
 const wide=(s,k=1)=>[...s].reduce((n,ch)=>n+(+(DOT[ch]||DOT[' '])[0]+1)*k,-k);
 function dots(s,x,y,col,k=1,ky=k){lx.fillStyle=col;x=Math.round(x);y=Math.round(y);for(const ch of s){const d=DOT[ch]||DOT[' '],w=+d[0];for(let r=0;r<7;r++){const v=parseInt(d[r+1],32);for(let i=0;i<w;i++)if(v>>(w-1-i)&1)lx.fillRect(x+i*k,y+r*ky,k,ky)}x+=(w+1)*k}}
 const L1={amber:'#ffae1a',red:'#ff4a30',green:'#46ff7a',yellow:'#eaff3a',white:'#fff1d8',cyan:'#4fdcff',pink:'#ff5fae',off:'#1c1a19'};
@@ -83,7 +87,8 @@ function scores(){const m=S.match;for(const k of[0,1]){const y=k?11:2,col=k?L1.r
   lx.fillStyle='#3a2a12';for(let i=1;i<LW;i+=2)lx.fillRect(i,19,1,1);
   if(m&&BD.mph){const f=S.t-BD.at<1.1,mine=BD.by==='you',s=BD.mph+' MPH',up=calm?1:clamp((S.t-BD.at)/.45,0,1),n=f&&up<1?Math.round(BD.mph*(.4+.6*up))+' MPH':s;if(f&&!calm&&(S.t-BD.at)*8%2<1&&up>=1)return dots('SERVE',2,21,mine?L1.yellow:L1.red);dots('SERVE',2,21,mine?L1.yellow:L1.red);dots(n,75-wide(n),21,f?L1.white:L1.amber)}
   else if(m){const s={quick:'QUICK SET',full:'FULL SET',three:'BEST OF THREE'}[m.len];dots(s,(LW-wide(s))/2,21,L1.amber)}
-  else{const a=S.king?'HELD '+S.n+(dare?'/'+(dare.n+1):''):'FIRST TO '+S.to,b=(S.king?'RALLY ':'')+S.rally;dots(a,2,21,L1.amber);roll('r',b,74,21,L1.cyan)}}
+  // The words never move, and each number has room for three digits. A challenge link's goal sits up on your own line.
+  else{if(S.king){dots('held',2,21,L1.amber);dots(String(S.n),20,21,L1.amber);dots('rally',40,21,L1.cyan);if(dare){dots('goal',22,2,L1.amber);dots(thin(dare.n+1),38,2,L1.amber)}}else dots('FIRST TO '+S.to,2,21,L1.amber);roll('r',String(S.rally),74,21,L1.cyan)}}
 const SHOW={ace:L1.yellow,win:L1.pink,them:L1.red,miss:L1.red,game:L1.green,big:L1.amber};
 // The takeover for an ace, a winner, a fault, a big point.
 function takeover(e){const a=now()-e.n0,col=SHOW[e.theme],T=e.t.toUpperCase(),sub=(e.sub||'').toUpperCase(),two=T.split(' '),R=(i,n)=>hash(i,n+(e.n0*7|0)),tall=wide(T,2)>72&&two.length===2&&!sub;

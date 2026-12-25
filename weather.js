@@ -18,7 +18,8 @@ const arrow=(x,y,d,col,k=1)=>{lx.fillStyle=col;for(let r=0;r<7;r++){const o=3-Ma
     else{if(!calm)for(let i=0;i<60;i++){lx.fillStyle=i%3?'#4a2f10':'#7a4d18';lx.fillRect(Math.round((hash(i,3)*LW+a*(20+hash(i,4)*50))%LW),Math.round(hash(i,5)*LH),2,1)}
       dots(grit(),(LW-wide(grit(),2))/2,1,col,2);dots('STORM',(LW-wide('STORM',2))/2,16,a%.5<.32||calm?col:'#7a5312',2)}}
   // The arrow stays up beside your score for the whole round.
-  const s0=scores;scores=function(){s0();const w=wx();if(!w)return;if(w.k==='wind'){const on=calm?2:now()*4%3|0;for(let i=0;i<3;i++)arrow(w.dir>0?34+i*6:46-i*6,2,w.dir,i===on||calm?L1.cyan:'#17505f')}else dots(grit(),38,2,dusk()>.05&&!calm&&now()%.5<.25?'#7a5312':L1.amber)};
+  // With a challenge link it gets smaller and moves right, to leave room for the goal.
+  const s0=scores;scores=function(){s0();const w=wx(),sm=!!dare;if(!w)return;if(w.k==='wind'){const c=sm?2:3,on=calm?c-1:now()*4%c|0;for(let i=0;i<c;i++)arrow(sm?w.dir>0?57+i*6:63-i*6:w.dir>0?34+i*6:46-i*6,2,w.dir,i===on||calm?L1.cyan:'#17505f')}else dots(sm?grit().toLowerCase():grit(),sm?54:38,2,dusk()>.05&&!calm&&now()%.5<.25?'#7a5312':L1.amber)};
   // The weather is announced as the round starts, and again when you come back from a break. Then the challenger, as always.
   const start0=start;start=function(keep){start0(keep);const w=wx();if(!w)return;const next=BD.cur;w.t=0;BD.q.length=0;BD.cur={t:'',theme:'big',s:2.2,wx:w,t0:S.t,n0:now()};if(next)BD.q.push(next);S.wait+=2.2;$('say').textContent=w.k==='wind'?'Wind advisory, blowing '+(w.dir>0?'right':'left'):grit()==='SNOW'?'Snow storm':'Dust storm'}}
 
