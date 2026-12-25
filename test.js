@@ -4,7 +4,7 @@
 const TEST=/^#test\b/.test(location.hash);
 addEventListener('hashchange',()=>{if(TEST!==/^#test\b/.test(location.hash))location.reload()});
 if(TEST){
-  const pad={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);pad[k]=localStorage.getItem(k)}}catch(e){}
+  const pad={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);pad[k]=localStorage.getItem(k)}}catch(e){}delete pad['dl-tips'];
   Object.defineProperty(window,'localStorage',{configurable:true,value:{getItem:k=>k in pad?pad[k]:null,setItem:(k,v)=>{pad[k]=String(v)},removeItem:k=>{delete pad[k]},key:i=>Object.keys(pad)[i]??null,get length(){return Object.keys(pad).length}}});
   const real=window.fetch;window.fetch=(u,o)=>o&&/post/i.test(o.method||'')?Promise.reject(new Error('Test runs are never posted')):real(u,o);
   addEventListener('DOMContentLoaded',()=>{

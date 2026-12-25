@@ -61,6 +61,8 @@ GUEST.krat=(o,sd,a,rk,at)=>{const A='#d9a066',B='#a87243',C='#fff1d8',air=!at&&o
   for(const p of[-1,1]){oval(cx,p*.16,-.06,.095,.11,'#201a1c');oval(cx,p*.16+.03,-.1,.032,.036,'#fff')}neon(()=>{for(const p of[-1,1]){oval(cx,p*.16,-.06,.1,.115,'#f4ffe0');oval(cx,p*.16,-.05,.07,.085,'#1b1033')}halo([[-.24,.27],[.24,.27]],.05,'#6bffe0')})};
 const plume=(x,y,s,col)=>{cx.strokeStyle=col;cx.lineCap='round';cx.lineWidth=.035*s;cx.beginPath();cx.moveTo(x,y);cx.quadraticCurveTo(x+.01*s,y-.2*s,x+.13*s,y-.26*s);cx.stroke();oval(cx,x+.17*s,y-.24*s,.085*s,.055*s,col,.7)};
 function chickArt(k,i){const r=Math.sin(k.run||0)*.09,hop=k.run&&!calm?Math.abs(Math.sin(k.run))*.05:0;for(const p of[-1,1]){line(cx,[[p*.07,-.16],[p*.08+r*p,-.02]],.03,'#d99a4a');oval(cx,p*.08+r*p+.03,-.015,.05,.016,'#d99a4a')}cx.translate(0,-hop);oval(cx,0,-.25,.18,.17,i%2?'#e0b877':'#d6a762');for(const p of[-.09,0,.09])line(cx,[[p,-.4],[p*1.25,-.24]],.03,'#8f6236');oval(cx,0,-.19,.11,.08,'#fff1d8');oval(cx,0,-.44,.135,.125,i%2?'#ecc88a':'#e0b877');line(cx,[[0,-.56],[0,-.46]],.05,'#8f6236');plume(0,-.55,.42,'#4a3526');poly(cx,[[-.035,-.42],[.035,-.42],[0,-.355]],'#e08a3c');for(const p of[-1,1])oval(cx,p*.06,-.455,.022,.026,'#1b1b1b');neon(()=>{for(const p of[-1,1])oval(cx,p*.06,-.455,.026,.03,'#f4ffe0');halo([[-.1,-.3],[.1,-.3]],.03,'#e8ff3c')})}
+// Little marks around a chick's head while it is peeping.
+function peeps(k,i){const u=calm?.5:(S.t*3+i*.37)%1;cx.globalAlpha=calm?1:1-u*.7;for(const p of[-1,1])for(const t of[-.55,0,.55])line(cx,[[p*(.2+u*.06)*Math.cos(t),-.5+Math.sin(t)*(.2+u*.06)],[p*(.31+u*.12)*Math.cos(t),-.5+Math.sin(t)*(.31+u*.12)]],.035,'#fff4dc');cx.globalAlpha=1}
 GUEST.quail=(o,sd,a,rk,at)=>{const A='#8796a6',B='#5f6f82',C='#f3e2bd',r=Math.sin(o.run)*.17,q=-sd;
   if(at)for(const[i,x]of[[0,-.72],[1,.74],[2,-1.02]]){cx.save();cx.translate(x,.02);chickArt({run:0},i);cx.restore()}
   for(const p of[-1,1]){line(cx,[[p*.13,-.42],[p*.15-p*r*.3,-.22],[p*.15+p*r,-.04]],.05,'#c98f4a');for(const t of[-.07,0,.07])line(cx,[[p*.15+p*r,-.04],[p*.15+p*r+t,-.005]],.028,'#c98f4a')}
@@ -121,7 +123,7 @@ drawOp=function(at){const o=S.op,g=GUEST[RIVALS[S.lv].k];if(!g)return local(at);
   const big=at?1:Math.max(1.9,46/P(0,0,RZ)[2]/1.6);cx.scale(big,big);cx.translate(0,is('rat')?0:-Math.abs(Math.cos(o.run))*(o.run?.07:0)+Math.sin(S.t*2.6)*.015);
   g(o,o.side,arm(o),(x,y,a,l,c)=>{const t=o.mad;if(at||t>8)return racket(x,y,a,l,c);racket(x+o.side*Math.min(t,.9)*1.3,Math.min(y-t*2.4+t*t*4.2,-.05),a+(t<.9?t*11:9.9),l,c)})},at)};
 // The chicks are little people of their own out there, so they are drawn where they really are.
-{const alone=drawOp;drawOp=function(at){if(!at&&is('quail')&&S.op.kids){const big=Math.max(1.9,46/P(0,0,RZ)[2]/1.6);S.op.kids.forEach((k,i)=>put(k.x,k.z,()=>{cx.scale(big*1.05,big*1.05);chickArt(k,i)}))}alone(at)}}
+{const alone=drawOp;drawOp=function(at){if(!at&&is('quail')&&S.op.kids){const big=Math.max(1.9,46/P(0,0,RZ)[2]/1.6);S.op.kids.forEach((k,i)=>put(k.x,k.z,()=>{cx.scale(big*1.05,big*1.05);chickArt(k,i);if(S.op.scat>0)peeps(k,i)}))}alone(at)}}
 // The owl's ball goes dark once it reaches the net, and so does the ring. Both come back with the same time left to react, however fast she hits.
 const left=b=>(Math.max(0,b.z-4)+Math.min(4.2,b.z+.2)/b.sx)/-b.vz;
 const dim=()=>{const b=S.ball;return is('owl')&&b&&b.by==='them'&&b.age>.05&&S.mode==='play'&&!b.bn&&b.z<17&&left(b)>.58};

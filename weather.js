@@ -57,7 +57,4 @@ function blowing(v){if(gust&&(gust.ac!==ac||!v||mute))hush();if(!ac||mute||!v)re
   if(!gust){const n=ac.sampleRate*4,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);let y=0;for(let i=0;i<n;i++){y+=.12*(Math.random()*2-1-y);d[i]=y*3*(.62+.38*Math.sin(i/n*12.566)*Math.sin(i/n*31.416))}const f=ac.sampleRate*.05|0;for(let i=0;i<f;i++){d[i]*=i/f;d[n-1-i]*=i/f}
     const s=ac.createBufferSource(),f1=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;s.loop=true;f1.type='bandpass';f1.frequency.value=420;f1.Q.value=.6;g.gain.value=.0001;s.connect(f1).connect(g).connect(ac.destination);s.start();gust={s,g,ac,v:0}}
   if(Math.abs(gust.v-v)>.004){gust.v=v;gust.g.gain.setTargetAtTime(v,ac.currentTime,.3)}}
-{const step0=step;step=function(h){step0(h);const w=wx();if(w&&w.k==='dust'&&S.mode==='play')w.t+=h;blowing(!w||!live()?0:w.k==='wind'?.05+w.v*.05:.035+dusk()*.09)};
-  // First time in each kind of weather, one line of help.
-  let felt=store('dl-sky')||'';const over0=over;over=function(won){const w=wx();if(w&&!felt.includes(w.k))store('dl-sky',felt+=w.k+' ');over0(won)};
-  coach.push(()=>{const w=wx();if(!w||felt.includes(w.k)||S.rally>8)return;return w.k==='wind'?'Your shots drift '+(w.dir>0?'right':'left')+'. Aim a little '+(w.dir>0?'left':'right')+'.':dusk()>.3?'Trust the ring. The ball comes out of the '+grit().toLowerCase()+' at the net.':''})}
+{const step0=step;step=function(h){step0(h);const w=wx();if(w&&w.k==='dust'&&S.mode==='play')w.t+=h;blowing(!w||!live()?0:w.k==='wind'?.05+w.v*.05:.035+dusk()*.09)};}

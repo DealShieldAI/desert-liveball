@@ -2,6 +2,7 @@ const $=i=>document.getElementById(i),cv=$('c'),main=cv.getContext('2d');let cx=
 const NET=11.9,LEN=23.8,HW=4.12,G=9.8,PZ=-.8,ZC=-.2,RZ=24.6,LAST=4,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rnd=(a,b)=>a+Math.random()*(b-a);
 // spd: metres a second. err: base chance of a mistake. T: seconds their shot is in the air. wide: how far from centre they aim. smart: chance they hit away from you.
+// tip: true means they have a line in tips.js, shown before the first serve.
 const RIVALS=[
  {n:'Tortoise',spd:2.3,err:.05,T:1.55,wide:2.2,smart:.3,k:'tort',t:'Slow feet, but almost nothing gets missed. Move him around.'},
  {n:'Jackrabbit',spd:3.7,err:.14,T:1.4,wide:2.7,smart:.45,k:'hare',t:'Quick and jumpy. Keep the rally going and wait for a mistake.'},
@@ -9,30 +10,30 @@ const RIVALS=[
  {n:'Roadrunner',spd:4.7,err:.09,T:1.22,wide:3.1,smart:.65,k:'road',t:'Gets to everything. You will need clean timing.'},
  {n:'Bighorn',spd:4.2,err:.05,T:1.08,wide:3.4,smart:.8,k:'horn',t:'The last one on the mountain, and the hardest hitter in the valley.'},
  {n:'Hummingbird',spd:6,err:.15,T:1.12,wide:3.3,smart:.7,k:'hum',t:'Never lands, never stops. Every fifth challenger is this one.'},
- {n:'Javelina',spd:6.6,err:.04,T:1.22,wide:3,smart:.6,k:'jav',t:'Charges the net after every shot. Lob it over.',tip:'It rushes the net. Lob it!'},
- {n:'Rattlesnake',spd:3.4,err:.07,T:1.4,wide:2.5,smart:.55,k:'rat',t:'Its ball bends wider after the bounce. Watch the ring move.',tip:'The ball bends after it bounces'},
- {n:'Barn owl',spd:4.3,err:.08,T:1.36,wide:3,smart:.65,k:'owl',t:'Out every night. The ball goes dark on its way to you.',tip:'The ball goes dark. Remember the ring!'},
+ {n:'Javelina',spd:6.6,err:.04,T:1.22,wide:3,smart:.6,k:'jav',t:'Charges the net after every shot. Lob it over.',tip:true},
+ {n:'Rattlesnake',spd:3.4,err:.07,T:1.4,wide:2.5,smart:.55,k:'rat',t:'Its ball bends wider after the bounce. Watch the ring move.',tip:true},
+ {n:'Barn owl',spd:4.3,err:.08,T:1.36,wide:3,smart:.65,k:'owl',t:'Out every night. The ball goes dark on its way to you.',tip:true},
  // King of the court only, from round 20. min: their shots never get faster than this many seconds in the air.
- {n:'Scorpion',spd:3.8,err:.07,T:1.4,wide:2.9,smart:.55,min:.86,k:'sco',t:'Steady, until the stinger. Watch the tail.',tip:'When the tail glows, a stinger is coming'},
- {n:'Tarantula',spd:3.8,err:.08,T:1.5,wide:2.8,smart:.55,min:.9,k:'tar',t:'Covers the whole net. Drop it short, then hit the open side.',tip:'It covers the net. Drop it short, then go around!'},
+ {n:'Scorpion',spd:3.8,err:.07,T:1.4,wide:2.9,smart:.55,min:.86,k:'sco',t:'Steady, until the stinger. Watch the tail.',tip:true},
+ {n:'Tarantula',spd:3.8,err:.08,T:1.5,wide:2.8,smart:.55,min:.9,k:'tar',t:'Covers the whole net. Drop it short, then hit the open side.',tip:true},
  // The locals of the tour. Each turns up first in its own place, then joins the mix. grow: how much quicker each round makes them.
- {n:'Kangaroo rat',spd:4.6,err:.05,T:1.3,wide:3,smart:.6,min:.78,grow:.015,k:'krat',t:'Jumps early and smashes lobs. Hit the other way.',tip:'He jumps before you hit. Go the other way!'},
- {n:'Quail family',spd:4.2,err:.05,T:1.32,wide:3,smart:.6,min:.78,grow:.03,k:'quail',t:'The chicks cover everything behind mom, but they only pop it up.',tip:'The chicks pop it up. Put it away while they scatter!'},
- {n:'Chuckwalla',spd:3,err:.035,T:1.34,wide:3,smart:.6,min:.8,grow:.012,k:'chuck',t:'A wall, until he runs out of air.',tip:'Wait until he runs out of air!'},
- {n:'Raven',spd:4.6,err:.05,T:1.32,wide:3,smart:.7,min:.8,grow:.012,k:'raven',t:'Remembers where you like to hit and waits there.',tip:'He remembers your shots. Mix them up!'},
- {n:'Vulture',spd:4.2,err:.05,T:1.34,wide:3,smart:.6,min:.8,grow:.012,k:'vult',t:'Lazy at first. Stronger with every shot.',tip:'He gets stronger as you rally. Finish it early!'},
- {n:'Kit fox',spd:4.7,err:.06,T:1.6,wide:2.9,smart:.6,min:.98,grow:.012,k:'fox',t:'Fakes one way and hits the other.',tip:'The ring can lie. Watch the ball at the net!'},
- {n:'Bobcat',spd:4.6,err:.05,T:1.36,wide:3,smart:.6,min:.82,grow:.012,k:'bob',t:'Waits, then pounces on anything soft.',tip:'He pounces on soft shots. Hit it clean!'},
- {n:'Sand lizard',spd:4.7,err:.05,T:1.36,wide:3,smart:.6,min:.82,grow:.012,k:'liz',t:'A fringe-toed lizard. Dives under and swims off.',tip:'He swims under the sand. Hit away from the bump!'},
+ {n:'Kangaroo rat',spd:4.6,err:.05,T:1.3,wide:3,smart:.6,min:.78,grow:.015,k:'krat',t:'Jumps early and smashes lobs. Hit the other way.',tip:true},
+ {n:'Quail family',spd:4.2,err:.05,T:1.32,wide:3,smart:.6,min:.78,grow:.03,k:'quail',t:'The chicks cover everything behind mom, but they only pop it up.',tip:true},
+ {n:'Chuckwalla',spd:3,err:.035,T:1.34,wide:3,smart:.6,min:.8,grow:.012,k:'chuck',t:'A wall, until he runs out of air.',tip:true},
+ {n:'Raven',spd:4.6,err:.05,T:1.32,wide:3,smart:.7,min:.8,grow:.012,k:'raven',t:'Remembers where you like to hit and waits there.',tip:true},
+ {n:'Vulture',spd:4.2,err:.05,T:1.34,wide:3,smart:.6,min:.8,grow:.012,k:'vult',t:'Lazy at first. Stronger with every shot.',tip:true},
+ {n:'Kit fox',spd:4.7,err:.06,T:1.6,wide:2.9,smart:.6,min:.98,grow:.012,k:'fox',t:'Fakes one way and hits the other.',tip:true},
+ {n:'Bobcat',spd:4.6,err:.05,T:1.36,wide:3,smart:.6,min:.82,grow:.012,k:'bob',t:'Waits, then pounces on anything soft.',tip:true},
+ {n:'Sand lizard',spd:4.7,err:.05,T:1.36,wide:3,smart:.6,min:.82,grow:.012,k:'liz',t:'A fringe-toed lizard. Dives under and swims off.',tip:true},
  // The boss of round 100. Every point he plays like a different animal.
- {n:'Mountain lion',spd:4.5,err:.04,T:1.32,wide:3,smart:.6,min:.8,grow:.012,k:'lion',t:'He learned something from everyone.',tip:'The boss! Every point he plays like someone else.'}];
+ {n:'Mountain lion',spd:4.5,err:.04,T:1.32,wide:3,smart:.6,min:.8,grow:.012,k:'lion',t:'He learned something from everyone.',tip:true}];
 // Challengers from NEW on never show up in matches. Rounds are counted from 1, so round 20 is the one after holding the court 19 times.
 const NEW=9,LATE=19;
 const NEAR=NET+3.4,is=k=>RIVALS[S.lv].k===k||S.op.as===k&&RIVALS[S.lv].k==='lion';
 // The tarantula reaches across the net, until a drop shot wears it out for a moment.
 const worn=()=>is('tar')&&S.op.tire>0,late=()=>clamp((S.n-LATE)/80,0,1),reach=()=>is('tar')?worn()?1.35+.4*late():2.2:is('chuck')?spent()?1:1.5+S.op.air*.4:1.25;
 // The chuckwalla puffs up to fill the court and loses a little air with every ball he returns. Once he is flat he needs a moment to fill up again.
-const spent=()=>is('chuck')&&S.op.tire>0,slack=()=>is('bob')&&S.op.fast?1.9:worn()?.42+.2*late():spent()?.45+.12*late():is('quail')&&S.op.scat>0?.3+.2*late():1;
+const spent=()=>is('chuck')&&S.op.tire>0,slack=()=>is('bob')&&S.op.fast?1.9:worn()?.42+.2*late():spent()?.45+.12*late():is('quail')&&S.op.scat>0?.46+.2*late():1;
 // How high they can reach. The kangaroo rat jumps for lobs.
 const high=()=>is('krat')?4.4:2.7;
 // The scorpion makes up its mind as your ball leaves, so the tail always has time to warn you. Never two stingers in a row.
@@ -138,11 +139,11 @@ function point(won,why){
   S.next=S.match?S.match.next:S.you>=S.to?'win':S.them>=S.to?'lose':'feed';
   if(won)S.me.yay=0;else S.op.yay=0;if(S.next==='win'){S.op.mad=0;S.cut=.45}
   crowd(won?.05+Math.min(S.rally,20)*.004+(S.next==='win'?.06:0):.025)}
-// The lion changes his game every point, and tells you whose.
+// The lion changes his game every point. tips.js announces whose before the serve.
 const STYLES=[['bob','a bobcat'],['krat','a kangaroo rat'],['raven','a raven'],['sco','a scorpion'],['fox','a kit fox']];
-function feed(){S.op.as=null;if(RIVALS[S.lv].k==='lion'){const w=STYLES[(S.you+S.them+S.n)%5];S.op.as=w[0];say('He plays like '+w[1]+'!',1.8)}S.mode='play';S.rally=0;S.hot=0;S.puffs.length=0;S.ball=null;S.op.x*=.3;S.op.z=is('jav')||is('tar')?RZ:home();S.op.goal=null;S.op.st=S.op.last=S.op.pop=false;S.op.hop=0;S.op.air=4;S.op.scat=0;S.op.kids=null;S.op.tire=-9;S.op.mem=[];S.op.fast=false;S.op.dug=0;S.op.burrow=0;rivalHit(true);hud()}
+function feed(){S.op.as=null;if(RIVALS[S.lv].k==='lion'){const w=STYLES[(S.you+S.them+S.n)%5];S.op.as=w[0]}S.mode='play';S.rally=0;S.hot=0;S.puffs.length=0;S.ball=null;S.op.x*=.3;S.op.z=is('jav')||is('tar')?RZ:home();S.op.goal=null;S.op.st=S.op.last=S.op.pop=false;S.op.hop=0;S.op.air=4;S.op.scat=0;S.op.kids=null;S.op.tire=-9;S.op.mem=[];S.op.fast=false;S.op.dug=0;S.op.burrow=0;rivalHit(true);hud()}
 function begin(k){S.king=k;S.to=k?3:4;if(k){S.n=0;S.lv=pick()}else S.lv=far;start()}
-function start(keep){if(!keep)S.you=S.them=0;S.op.st=S.op.last=S.op.pop=false;S.op.hop=0;S.op.air=4;S.op.scat=0;S.op.kids=null;S.op.tire=-9;S.op.mem=[];S.op.fast=false;S.op.dug=0;S.op.burrow=0;S.drops=S.lobs=0;S.op.z=RZ;S.op.yay=S.op.mad=S.me.yay=9;S.hist.length=0;S.clip=null;light();S.op.x=0;S.me.x=S.me.tx=0;$('card').hidden=true;$('hud').hidden=false;S.mode='ready';S.wait=S.king?1.4:.8;S.ball=null;S.next='feed';const q=RIVALS[S.lv];if(S.king&&q.tip&&!met.includes(q.k)){met+=q.k+' ';S.wait=3;say(q.n+'! '+q.tip,2.8);save()}else say(S.king?(S.n%10===5?'Lights out! Next: ':S.n?'Next: ':'First up: ')+q.n:'First to '+S.to,S.king?1.3:.8);hud()}
+function start(keep){if(!keep)S.you=S.them=0;S.op.st=S.op.last=S.op.pop=false;S.op.hop=0;S.op.air=4;S.op.scat=0;S.op.kids=null;S.op.tire=-9;S.op.mem=[];S.op.fast=false;S.op.dug=0;S.op.burrow=0;S.drops=S.lobs=0;S.op.z=RZ;S.op.yay=S.op.mad=S.me.yay=9;S.hist.length=0;S.clip=null;light();S.op.x=0;S.me.x=S.me.tx=0;$('card').hidden=true;$('hud').hidden=false;S.mode='ready';S.wait=S.king?1.4:.8;S.ball=null;S.next='feed';const q=RIVALS[S.lv];if(S.king&&q.tip&&!met.includes(q.k)){met+=q.k+' ';save()}say(S.king?(S.n%10===5?'Lights out! Next: ':S.n?'Next: ':'First up: ')+q.n:'First to '+S.to,S.king?1.3:.8);hud()}
 function step(h){
   if(S.mode==='replay'){S.rt+=h*.5;if(S.rt*120>=S.clip.length){$('skip').hidden=true;$('say').classList.remove('on');S.clip=null;over(true)}return}
   if(S.mode==='serve')return serveStep(h);
@@ -154,7 +155,7 @@ function step(h){
   m.x+=d;m.run=Math.abs(d)>.004?m.run+h*13:0;
   o.tire-=h;let gx=0,gz=home(),os=1.7,oz=2.2;
   if(S.ball&&S.ball.by==='you'&&S.mode==='play'&&o.goal){o.react-=h;if(o.react<0){gx=o.goal.x;gz=o.goal.z;os=oz=r.spd;if(gz>o.z+1)os=oz=r.spd*(is('jav')?.2:is('tar')?.9:.36);if(slack()!==1)os=oz=r.spd*slack()}else{gx=o.x;gz=o.z}}else if(is('jav')&&S.mode==='play')oz=5.5;else if(is('tar')&&S.mode==='play')os=worn()?1.1+.8*late():5.5;
-  if(S.mode==='play')habits(h);if(is('quail')&&o.scat>0&&S.ball&&S.ball.by==='them')os=oz=.3;if(is('krat')&&o.hop&&S.ball&&S.ball.by==='them'){gx=o.hop*2.6;os=8}
+  if(S.mode==='play')habits(h);if(is('quail')&&o.scat>0&&S.ball&&S.ball.by==='them'){gx=o.flee*2.7;gz=RZ;os=oz=3.4}if(is('krat')&&o.hop&&S.ball&&S.ball.by==='them'){gx=o.hop*2.6;os=8}
   if(S.mode==='play'&&S.ball&&S.ball.by==='them'){if(is('raven')&&guess()){gx=guess()*2.3;os=4.6}if(is('liz')&&S.rally>0){o.dug+=h;if(o.dug>.22){gx=o.burrow;os=5.5}}}
   if(S.mode==='point'||S.mode==='menu'||S.mode==='oserve'){gx=o.x;gz=o.z}
   if(S.mode==='oserve'&&(S.wait-=h)<=0)theirServe();
@@ -182,13 +183,15 @@ function step(h){
     if(S.next==='serve')serveUp();else if(S.next==='feed')feed();else if(S.next==='win'&&S.clip&&!calm){S.mode='replay';S.rt=0;say('Replay',9);$('skip').hidden=false}else over(S.next==='win')}}}
 // Which side the raven expects: whichever you have used most lately.
 const guess=()=>{const m=S.op.mem||[];return m.length<2?0:Math.sign(m.reduce((a,b)=>a+b,0)+m[m.length-1]*.1)};
-// What some of them do between shots. The kangaroo rat picks a side just before you hit. The chuckwalla fills back up. The chicks run in a line behind mom.
+// What some of them do between shots. The kangaroo rat picks a side just before you hit. The chuckwalla fills back up. The chicks run in a line behind mom, and when they scatter they all end up on her side, so the other half of the court is empty.
 function habits(h){const o=S.op,b=S.ball;
   if(is('krat')){if(o.hop)o.hopT+=h;else if(b&&b.by==='them'&&S.rally>0&&S.mark&&S.mark.t<.74-.16*late()){o.hop=Math.random()<.5?-1:1;o.hopT=0;tone(420,.05,.16,0,'triangle',1.9)}}
   if(is('chuck')&&!o.air&&o.tire<=0){o.air=4;tone(150,.05,.35,0,'sawtooth',1.8)}
-  if(is('quail')){let k=o.kids||[1,2,3,4].map(i=>({x:o.x+i*1.1,z:RZ+.3,run:0}));o.scat-=h;let a=o;o.kids=k=k.map((c,i)=>{let x=c.x,z=c.z;if(o.scat>0){const t=S.t*3.2+i*2.1;x+=Math.cos(t)*5*h;z+=Math.sin(t*1.3)*2.5*h}else{const dx=a.x-x,dz=o.z+.3-z,d=Math.abs(dx),v=Math.min(Math.max(0,d-1.1),11*h);x+=Math.sign(dx)*v;if(d<.7)x-=(Math.sign(dx)||1)*Math.min(.7-d,3*h);z+=clamp(dz,-6*h,6*h);if(i===3&&b&&b.by==='you'&&o.goal&&(o.goal.x-o.x)*(x-o.x)>0&&Math.abs(o.goal.x-o.x)>1)x+=clamp(o.goal.x-x,-7*h,7*h)}const q={x:clamp(x,-6.5,6.5),z:clamp(z,NET+2,RZ+3),run:Math.abs(x-c.x)>.002?c.run+h*26:0};a=q;return q})}}
+  if(is('quail')){let k=o.kids||[1,2,3,4].map(i=>({x:o.x+i*1.1,z:RZ+.3,run:0}));if(!(b&&b.by==='you'))o.scat-=h;if(o.scat>0&&!mute&&(o.peep=(o.peep||0)-h)<=0){o.peep=.2+Math.random()*.12;tone(1700+Math.random()*700,.028,.06,0,'sine',1.35)}let a=o;o.kids=k=k.map((c,i)=>{let x=c.x,z=c.z;if(o.scat>0){const[u,v]=RUNS[i],t=S.t*5+i*2.1,dx=o.flee*u+Math.cos(t)*.22-x,dz=v+Math.sin(t*1.3)*.3-z,d=Math.hypot(dx,dz)||1,g=Math.min(d,7.5*h);x+=dx/d*g;z+=dz/d*g}else{const dx=a.x-x,dz=o.z+.3-z,d=Math.abs(dx),v=Math.min(Math.max(0,d-1.1),11*h);x+=Math.sign(dx)*v;if(d<.7)x-=(Math.sign(dx)||1)*Math.min(.7-d,3*h);z+=clamp(dz,-6*h,6*h);if(i===3&&b&&b.by==='you'&&o.goal&&(o.goal.x-o.x)*(x-o.x)>0&&Math.abs(o.goal.x-o.x)>1)x+=clamp(o.goal.x-x,-7*h,7*h)}const q={x:clamp(x,-6.5,6.5),z:clamp(z,NET+2,RZ+3),run:Math.abs(x-c.x)>.002?c.run+h*26:0};a=q;return q})}}
+// Where each chick bolts to: how far across on mom's side, and how deep.
+const RUNS=[[1.3,RZ+2.4],[5.9,RZ-.5],[5.2,NET+5.6],[1.5,NET+4.2]];
 // A chick can pop your ball back, soft and short. That scatters the family for a moment.
-function chick(b){const o=S.op;if(!is('quail')||!o.kids||o.scat>0||!b.bn||b.y>2.2||!o.kids.some(k=>Math.abs(k.x-b.x)<.66&&Math.abs(k.z-b.z)<1.3))return false;o.scat=3.6-.5*late();o.pop=true;tone(1500,.05,.09,0,'sine',1.4);tone(1900,.05,.09,.1,'sine',1.3);return true}
+function chick(b){const o=S.op;if(!is('quail')||!o.kids||o.scat>0||!b.bn||b.y>2.2||!o.kids.some(k=>Math.abs(k.x-b.x)<.66&&Math.abs(k.z-b.z)<1.3))return false;o.scat=3.6-.5*late();o.flee=o.x>=0?1:-1;o.peep=.1;o.pop=true;tone(1500,.05,.09,0,'sine',1.4);tone(1900,.05,.09,.1,'sine',1.3);return true}
 function over(won){
   if(S.match)return matchOver(won);
   if(S.king&&won){S.n++;if(S.n>held){held=S.n;save()}const passed=dare&&S.n===dare.n+1;S.lv=pick();chime([392,523,659,784]);start();if(S.n===100)put3('King of the desert','You beat the mountain lion','win',3.4),S.wait+=3.4;if(passed)say('You passed '+dare.who+'!',1.4);return}
