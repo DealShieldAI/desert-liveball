@@ -17,7 +17,7 @@ addEventListener('keydown',e=>{if(e.target===$('nm'))return;const k=kn(e);if(['A
 addEventListener('keyup',e=>{keys[kn(e)]=false});addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
 $('go').onclick=e=>{wake();e.currentTarget.blur();if(resume){resume=false;start(true)}else begin(goKing)};$('kg').onclick=e=>{wake();e.currentTarget.blur();resume=false;begin(!goKing)};
 $('mute').onclick=e=>{mute=!mute;e.currentTarget.textContent=mute?'Sound off':'Sound on';e.currentTarget.setAttribute('aria-pressed',mute);e.currentTarget.blur()};
-if(matchMedia('(pointer:coarse)').matches){$('hm').textContent='by dragging a finger anywhere.';$('hs').textContent='by lifting your finger as the ring closes.';$('hd').textContent='by flicking down as you lift.';$('hl2').textContent='by flicking up.'}
+if(matchMedia('(pointer:coarse)').matches){$('hm').textContent='by dragging a finger.';$('hs').textContent='by lifting it as the ring closes.';$('hd').textContent='by flicking down.';$('hl2').textContent='by flicking up.'}
 if(far){$('tx').textContent='You left off at '+RIVALS[far].n+'. '+RIVALS[far].t;$('go').textContent='Play '+RIVALS[far].n}
 bests();
 /* ---------- challenge links, updates ---------- */

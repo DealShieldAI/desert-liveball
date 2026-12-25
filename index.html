@@ -47,6 +47,9 @@ button.lite{background:none;color:var(--teal);box-shadow:inset 0 0 0 2px var(--t
 #chal button{font-size:16px;min-height:44px;padding:0 18px}#url{width:100%;font-size:14px;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
 #look fieldset{border:0;margin:0 0 6px;padding:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}#look legend{float:left;width:64px;font-weight:700;padding:0}
 #look fieldset button{width:44px;min-height:44px;padding:0;border-radius:50%;border:3px solid var(--cream);background:var(--c) padding-box;outline:1.5px solid #b9a67f;outline-offset:-3px}#look fieldset button[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
+/* Small phones: both main buttons show without scrolling. */
+@media(max-width:360px),(max-height:420px){#card{padding:14px 18px 16px}#card h1{font-size:30px}#home p{margin-bottom:6px;line-height:1.3}#how{line-height:1.3;margin-bottom:10px}}
+@media(max-height:420px) and (min-width:560px){#how{grid-template-columns:1fr 1fr;gap:3px 16px}#how li:last-child{grid-column:1/-1}}
 #skip{position:fixed;left:0;right:0;bottom:5%;text-align:center;font-weight:700;color:#fff;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;pointer-events:none}
 </style>
 <canvas id="c" aria-label="Tennis court. Move with the mouse, finger or arrow keys. Swing with a click, lifting your finger, or the space bar. S hits a drop shot and W hits a lob."></canvas>
@@ -59,13 +62,13 @@ button.lite{background:none;color:var(--teal);box-shadow:inset 0 0 0 2px var(--t
 <main id="card"><div id="home">
   <p id="dare" hidden></p>
   <h1 id="ht">Desert liveball</h1>
-  <p id="tx">Five locals hold the court. First to four points takes it from them.</p>
+  <p id="tx">Beat all five locals. First to four points wins.</p>
   <ul id="how">
     <li><b>Move</b> <span id="hm">with the mouse or arrow keys.</span></li>
-    <li><b>Swing</b> <span id="hs">with a click or the space bar, as the ring closes.</span></li>
-    <li><b>Drop shot</b> <span id="hd">with S or a right-click.</span> <b>Lob</b> <span id="hl2">with W.</span></li>
-    <li><b>Aim</b> with your feet: a ball on your left goes left, on your right goes right.</li>
-    <li><b>King of the court</b> never ends: first to three each time. Win 20 rounds to earn a second serve, which saves you from one loss.</li>
+    <li><b>Swing</b> <span id="hs">with a click or space as the ring closes.</span></li>
+    <li><b>Drop shot</b> <span id="hd">with S or right-click.</span> <b>Lob</b> <span id="hl2">with W.</span></li>
+    <li><b>Aim</b> with your feet: a ball on your left goes left.</li>
+    <li><b>Second serve</b> saves you from one loss. Earn one every 20 rounds as king.</li>
   </ul>
   <div id="row"><button id="go">Play the locals</button><button id="kg">King of the court</button><button id="mb" class="lite">Play a match</button><button id="lk" class="lite">Your player</button><span id="best"></span></div>
   <div id="chal" hidden><label for="nm">Dare a friend to beat <b id="cn"></b>:</label><input id="nm" maxlength="12" autocomplete="off" placeholder="Your name"><button id="cp" class="lite">Copy challenge link</button><div id="url" hidden></div></div>
