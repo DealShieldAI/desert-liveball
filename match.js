@@ -68,7 +68,7 @@ begin=function(k){const kept=k==='r'&&store('dl-match');if(kept)return play(kept
 let again='quick';
 function play(m){wake();again=m.len;S.match=m;S.lv=m.lv;S.king=true;S.second=false;S.toss=null;S.drops=S.lobs=0;S.hist.length=0;S.clip=null;S.me.yay=S.op.yay=S.op.mad=9;S.op.x=S.me.x=S.me.tx=0;S.op.z=RZ;S.ball=null;
   $('mt').hidden=true;$('home').hidden=false;$('card').hidden=true;$('hud').hidden=false;document.activeElement.blur();sky();store('dl-match',m);
-  m.msg='';m.next=S.next='serve';S.mode='ready';S.wait=1.7;const q=RIVALS[m.lv];if(q.tip&&!met.includes(q.k)){met+=q.k+' ';save()}say(sum(m.g)||sum(m.p)||m.s.length?'Where were we?':(m.srv?rival():'You')+(m.srv?' serves first':' serve first'),1.5);board2()}
+  m.msg='';m.next=S.next='serve';S.mode='ready';S.wait=1.7;const q=RIVALS[m.lv];if(q.tip&&!hasMet(q.k)){met+=q.k+' ';save()}say(sum(m.g)||sum(m.p)||m.s.length?'Where were we?':(m.srv?rival():'You')+(m.srv?' serves first':' serve first'),1.5);board2()}
 function leave(){S.match=null;S.mode='menu';S.ball=S.mark=S.toss=null;S.op.sw=9;S.op.run=0;S.second=false;$('sv').hidden=true;$('skip').hidden=true;$('say').classList.remove('on')}
 function matchOver(won){const m=S.match,rec=store('dl-rec')||{},r=rec[m.lv]||[0,0];r[won?0:1]++;rec[m.lv]=r;store('dl-rec',rec);store('dl-match',null);
   const res=tale({...m,g:[0,0],p:[0,0]}),n=(x,a)=>x+' '+a+(x===1?'':'s');leave();
@@ -78,7 +78,7 @@ function matchOver(won){const m=S.match,rec=store('dl-rec')||{},r=rec[m.lv]||[0,
   $('score').insertAdjacentHTML('afterend','<div id="ms" role="img" hidden></div>');$('mute').insertAdjacentHTML('beforebegin','<button id="ps" hidden>Pause</button>');
   $('skip').insertAdjacentHTML('afterend','<div id="sv" hidden></div>');$('sv').textContent=matchMedia('(pointer:coarse)').matches?'Slide to aim and lift to toss. Tap again when the ring closes.':'Move to aim. Click to toss, then click again when the ring closes.';
   $('look').insertAdjacentHTML('afterend','<div id="mt" hidden><h1>Play a match</h1><button id="keep"></button><div id="who" class="pics"></div><div id="ln"></div><div id="mrow"><button id="mgo">Play</button><button id="mx" class="lite">Back</button></div></div>');
-  let pickLv=0,len='quick';const open=i=>i<5||i<NEW&&(i===5?held>=5:met.includes(RIVALS[i].k)||(i===8&&held>=8));
+  let pickLv=0,len='quick';const open=i=>i<5||i<NEW&&(i===5?held>=5:hasMet(RIVALS[i].k)||(i===8&&held>=8));
   const pic=i=>{const c=document.createElement('canvas'),d=Math.min(devicePixelRatio||1,3),px=46;c.width=c.height=px*d;c.style.cssText=`position:static;width:${px}px;height:${px}px;border-radius:50%`;const g=c.getContext('2d'),keep=[cx,nt,S.lv,S.op];cx=g;nt=false;S.lv=i;S.op={...S.op,x:0,z:RZ,sw:9,side:1,run:0,yay:9,mad:9};
     g.fillStyle='#f3cf98';g.fillRect(0,0,px*d,px*d);opOnly([px*d*.47,px*d*(i===5?1.12:.99),px*d*.5]);if(!open(i)){g.globalCompositeOperation='source-atop';g.fillStyle='rgba(23,50,58,.88)';g.fillRect(0,0,px*d,px*d)}[cx,nt,S.lv,S.op]=keep;return c};
   const draw2=()=>{const m=store('dl-match'),rec=store('dl-rec')||{};$('keep').hidden=!m;if(m)$('keep').textContent='Keep playing '+RIVALS[m.lv].n+(tale(m)?', '+tale(m):'');
