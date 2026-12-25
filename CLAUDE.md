@@ -29,7 +29,7 @@ Plain JavaScript drawn on one canvas. No framework and no build step. `index.htm
 | `wear.js` | The shared 22 colors for everything worn |
 | `weather.js` | Wind and dust storms in king of the court, from round 20 |
 | `places.js` | The scenery behind king of the court: a new place every 10 rounds. Only the background changes, never the court, stands, scoreboard or sign. The festival and its art are made up, so keep real festival names and artworks out |
-| `breaks.js` | Pausing and resuming king of the court |
+| `breaks.js` | Pausing king of the court, saving the run after every point, and holding the game still when you look away |
 | `tips.js` | King of the court tips: one line of 8 words or fewer, before the first serve only, play waits for a tap. Shown the first time you face someone and again after losing to them |
 | `serves.js` | Second serves: one earned every 20 rounds held, 3 at most, used automatically to replay a lost round from 0-0 |
 | `main.js` | Controls, game loop, keeping phone sound alive |
@@ -44,6 +44,7 @@ Plain JavaScript drawn on one canvas. No framework and no build step. `index.htm
 - Preview links are not private: anyone with the link can open them. They also use the SAME leaderboard as the live site, so do not post test scores.
 - "King of the court" gets harder on purpose. Difficulty settings apply only to the locals and matches.
 - On the leaderboard, a reign that used a second serve is saved with `-h` at the end of its file name. Everything without it shows as a Perfect run, including every score from before second serves existed.
+- A king of the court run is saved after every point (`dl-king`). `live` in that save means a rally was on, and closing then counts as losing the point. Anything new that changes the run mid-round must keep that save right, or quitting could undo a loss.
 - Never put a tip on screen during a rally. An opening must be visible in how the opponent looks and moves, and the tip must match it.
 - Every opponent shot that is meant to land in goes through `theirs()` in `rules.js`, not straight to `launch()`. It makes sure the ball reaches the player before its second bounce. Shots played from close to the net are the ones that used to die early.
 - Matches use ad scoring, and a tiebreak is won by 2.
