@@ -33,7 +33,7 @@ const NEAR=NET+3.4,is=k=>RIVALS[S.lv].k===k||S.op.as===k&&RIVALS[S.lv].k==='lion
 // The tarantula reaches across the net, until a drop shot wears it out for a moment.
 const worn=()=>is('tar')&&S.op.tire>0,late=()=>clamp((S.n-LATE)/80,0,1),reach=()=>is('tar')?worn()?1.35+.4*late():2.2:is('chuck')?spent()?1:1.5+S.op.air*.4:1.25;
 // The chuckwalla puffs up to fill the court and loses a little air with every ball he returns. Once he is flat he needs a moment to fill up again.
-const spent=()=>is('chuck')&&S.op.tire>0,slack=()=>is('bob')&&S.op.fast?1.9:worn()?.42+.2*late():spent()?.45+.12*late():is('quail')&&S.op.scat>0?.46+.2*late():1;
+const spent=()=>is('chuck')&&S.op.tire>0,slack=()=>is('bob')&&S.op.fast?1.9:worn()?.42+.2*late():spent()?.45+.42*late():is('quail')&&S.op.scat>0?.46+.2*late():1;
 // How high they can reach. The kangaroo rat jumps for lobs.
 const high=()=>is('krat')?4.4:2.7;
 // The scorpion makes up its mind as your ball leaves, so the tail always has time to warn you. Never two stingers in a row.
@@ -166,7 +166,8 @@ function step(h){
   if(k)m.tx=clamp(m.x+k*1.2,-6,6);
   let d=clamp(m.tx-m.x,-7.5*h,7.5*h);if(!k&&(keys.used))d=0;
   m.x+=d;m.run=Math.abs(d)>.004?m.run+h*13:0;
-  o.tire-=h;let gx=0,gz=home(),os=1.7,oz=2.2;
+  // Once you have hit into the opening it stays open until the ball gets there. He can't recover while it is in the air.
+  if(!(o.tire>0&&S.ball?.by==='you'))o.tire-=h;let gx=0,gz=home(),os=1.7,oz=2.2;
   if(S.ball&&S.ball.by==='you'&&S.mode==='play'&&o.goal){o.react-=h;if(o.react<0){gx=o.goal.x;gz=o.goal.z;os=oz=r.spd;if(gz>o.z+1)os=oz=r.spd*(is('jav')?.2:is('tar')?.9:.36);if(slack()!==1)os=oz=r.spd*slack()}else{gx=o.x;gz=o.z}}else if(is('jav')&&S.mode==='play')oz=5.5;else if(is('tar')&&S.mode==='play')os=worn()?1.1+.8*late():5.5;
   if(S.mode==='play')habits(h);if(is('quail')&&o.scat>0&&S.ball&&S.ball.by==='them'){gx=o.flee*2.7;gz=RZ;os=oz=3.4}if(is('krat')&&o.hop&&S.ball&&S.ball.by==='them'){gx=o.hop*2.6;os=8}
   if(S.mode==='play'&&S.ball&&S.ball.by==='them'){if(is('raven')&&guess()){gx=guess()*2.3;os=4.6}if(is('liz')&&S.rally>0){o.dug+=h;if(o.dug>.22){gx=o.burrow;os=5.5}}}
