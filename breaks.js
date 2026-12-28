@@ -5,6 +5,9 @@ $('mute').insertAdjacentHTML('beforebegin','<button id="kp" aria-pressed="false"
 // closes then, that point counts as lost when you come back. So quitting never undoes a loss, not even at match point.
 let resting=false,asleep=false;
 const saved=()=>{const r=store('dl-king');return r&&RIVALS[r.lv]&&r.n>=0&&r.you<4&&r.them<4?{...r,quit:!!r.live,them:r.them+(r.live?1:0)}:null};
+// A one-time rematch for Michael: round 99 against the tarantula, from 0-0, with the two second serves that bug cost him. A bug let the tarantula recover too early and ended his run at 98.
+// It only works on a phone whose own best is exactly 98, and only once. Safe to delete after he has used it.
+let rematch=false;if(location.hash==='#rematch'){if(held===98&&!store('dl-rematch')){store('dl-king',{n:98,lv:RIVALS.findIndex(r=>r.k==='tar'),you:0,them:0,wx:null,saves:2,spent2:helped?1:0,live:false});store('dl-rematch',1);rematch=true}history.replaceState(null,'',location.pathname)}
 const run=()=>{const r=saved();return r&&(r.them<3||r.saves>0)?r:null};
 // Only one tab can hold the run. If you pick it up in a second one, the first lets go.
 const RUNTAB=Math.random().toString(36).slice(2);let holding=false;
@@ -30,7 +33,7 @@ $('kp').onclick=e=>{e.currentTarget.blur();if(S.match||!S.king)return;if(S.mode=
   const label=()=>{const r=run();for(const k of['go','kg'])if(r&&$(k).textContent==='King of the court')$(k).textContent='Keep your run going'+(r.n+(r.you>2)?', '+(r.n+(r.you>2))+' held':'')};
   card=function(...a){nap(false);card1(...a);label()};label();
   // Say so when closing the page cost something.
-  addEventListener('DOMContentLoaded',()=>{const r=saved();if(!r||S.mode!=='menu'||!r.quit&&r.them<3)return;const who=RIVALS[r.lv].n,n=r.n+(r.n===1?' challenger':' challengers');
+  addEventListener('DOMContentLoaded',()=>{if(rematch){$('tx').textContent='Round 99 again, from 0 to 0. This time the tarantula plays fair.';return}const r=saved();if(!r||S.mode!=='menu'||!r.quit&&r.them<3)return;const who=RIVALS[r.lv].n,n=r.n+(r.n===1?' challenger':' challengers');
     $('tx').textContent=(r.quit?'The page closed during a rally, so you lost that point. ':who+' won that round. ')+(r.them<3?'You are at '+r.you+' to '+r.them+' with '+who+'.':r.saves?'Your second serve gives you another try.':'Your run ended. You held the court against '+n+'.')})}
 /* ---------- looking away: locking the phone or switching apps costs nothing ---------- */
 // The game holds still until you are back and ready, even in the middle of a rally.
